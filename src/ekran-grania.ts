@@ -1,8 +1,12 @@
 import type { Dzwiek } from "./dzwiek.ts";
+import type { Ustawienia } from "./dane.ts";
+import { esc, przycisk } from "./html.ts";
 import { IKONY } from "./ikony.ts";
-import { czyCzarny, LICZBA_KLAWISZY, nazwa, polozenie } from "./klawisze.ts";
+import { zbudujKlawiature } from "./klawiatura.ts";
+import { czyCzarny, nazwaW, type SystemNazw } from "./klawisze.ts";
 import { receDoNauki, type Piosenka } from "./piosenka.ts";
 import { czyPowtorka, kiedyZgasic, Silnik, type Nuta } from "./silnik.ts";
+import { zapytaj } from "./wstecz.ts";
 
 const TEMPA = [
   { mnoznik: 0.5, obrazek: "🐢", opis: "Żółw, wolno" },
@@ -14,19 +18,34 @@ const PRZERWA_MS = 350; // na tyle gaśnie klawisz przed powtórką tej samej nu
 const PRZYTRZYMANIE_MS = 500;
 const POWTARZANIE_MS = 600;
 
-const przycisk = (klasa: string, opis: string, tresc: string) =>
-  `<button type="button" class="${klasa}" aria-label="${opis}">${tresc}</button>`;
+interface Granie {
+  piosenka: Piosenka;
+  dzwiek: Dzwiek;
+  /** "posluchaj": aplikacja sama gra melodię, dziecko tylko patrzy. */
+  tryb: "ucze" | "posluchaj";
+  ustawienia: Ustawienia;
+  /** Piosenka doszła do końca w trybie nauki. */
+  zagrano: () => void;
+  wyjdz: () => void;
+}
 
-export function pokazEkranGrania(cel: HTMLElement, piosenka: Piosenka, dzwiek: Dzwiek) {
+export function pokazEkranGrania(cel: HTMLElement, { piosenka, dzwiek, tryb, ustawienia, zagrano, wyjdz }: Granie) {
   const silnik = new Silnik(piosenka, receDoNauki(piosenka), dzwiek.zegar);
-  silnik.ustawTempo(TEMPA[0]!.mnoznik); // "Uczę się" zaczyna wolno
+  const slucha = tryb === "posluchaj";
+  silnik.ustawTempo(slucha ? 1 : ustawienia.tempo);
+  dzwiek.wlaczony = slucha || ustawienia.dzwiek;
+  // Keyboard po zmianie oktawy lub transpozycji brzmi inaczej niż klawisz: aplikacja ma brzmieć tak samo.
+  dzwiek.przesuniecie = piosenka.keyboard.oktawa * 12 + piosenka.keyboard.transpozycja;
+  const koniecEkranu = new AbortController();
+  const { signal } = koniecEkranu;
   const wTrakcie = () => silnik.stan === "gra" || silnik.stan === "odliczanie";
 
   cel.innerHTML = `
     <main class="granie">
       <header>
-        <h1></h1>
-        ${przycisk("p-czekaj", "Czekaj na mnie", `${IKONY.czekaj}<span>Czekaj na mnie</span>`)}
+        ${przycisk("p-dom", "Wyjdź", IKONY.dom)}
+        <h1>${esc(piosenka.tytul)}</h1>
+        ${slucha ? "" : przycisk("p-czekaj", "Czekaj na mnie", `${IKONY.czekaj}<span>Czekaj na mnie</span>`)}
         ${przycisk("p-dzwiek", "Dźwięk", IKONY.dzwiekWyl)}
       </header>
       <section class="gora">
@@ -49,22 +68,22 @@ export function pokazEkranGrania(cel: HTMLElement, piosenka: Piosenka, dzwiek: D
       </footer>
     </main>`;
   const el = (s: string) => cel.querySelector<HTMLElement>(s)!;
-  el("h1").textContent = piosenka.tytul;
 
   const ekran = el(".granie");
-  const klawisze = zbudujKlawiature(el(".klawiatura"));
+  const klawisze = zbudujKlawiature(el(".klawiatura"), (k) => nazwaW(k, ustawienia.nazwy));
   const pasekNut = el(".nuty");
   const napis = el(".napis");
   const zrobione = el(".zrobione");
   const pGraj = el(".p-graj");
   const pDzwiek = el(".p-dzwiek");
-  const pCzekaj = el(".p-czekaj");
+  const pCzekaj = cel.querySelector<HTMLElement>(".p-czekaj");
   const tempa = [...cel.querySelectorAll<HTMLElement>(".p-tempo")];
 
   // --- Rysowanie ---
   let narysowanyStan = "";
   let narysowanaNuta = -1;
   let mrugajDo = 0;
+  let zgloszonyKoniec = false;
 
   function rysuj() {
     const stan = silnik.stan;
@@ -77,13 +96,16 @@ export function pokazEkranGrania(cel: HTMLElement, piosenka: Piosenka, dzwiek: D
       pGraj.innerHTML = gra ? IKONY.pauza : IKONY.graj;
       pGraj.ariaLabel = gra ? "Pauza" : "Graj";
       ekran.classList.toggle("czeka", silnik.czekaj);
-      pCzekaj.ariaPressed = String(silnik.czekaj);
+      if (pCzekaj) pCzekaj.ariaPressed = String(silnik.czekaj);
       pDzwiek.innerHTML = dzwiek.wlaczony ? IKONY.dzwiekWl : IKONY.dzwiekWyl;
       pDzwiek.ariaPressed = String(dzwiek.wlaczony);
       tempa.forEach((b, i) => (b.ariaPressed = String(TEMPA[i]!.mnoznik === silnik.mnoznik)));
     }
 
-    const tekst = stan === "odliczanie" ? String(silnik.odliczanie) : stan === "koniec" ? "Brawo!" : "";
+    if (stan === "koniec" && !zgloszonyKoniec && !slucha) zagrano();
+    zgloszonyKoniec = stan === "koniec";
+
+    const tekst = stan === "odliczanie" ? String(silnik.odliczanie) : stan === "koniec" && !slucha ? "Brawo!" : "";
     if (napis.textContent !== tekst) {
       napis.textContent = tekst;
       napis.hidden = tekst === "";
@@ -123,7 +145,7 @@ export function pokazEkranGrania(cel: HTMLElement, piosenka: Piosenka, dzwiek: D
     const pierwsza = stan === "koniec" ? silnik.zdarzenia.length : Math.max(0, silnik.indeks);
     if (pierwsza !== narysowanaNuta) {
       narysowanaNuta = pierwsza;
-      rysujPasekNut(pasekNut, silnik, pierwsza);
+      rysujPasekNut(pasekNut, silnik, pierwsza, ustawienia.nazwy);
     }
   }
 
@@ -157,7 +179,7 @@ export function pokazEkranGrania(cel: HTMLElement, piosenka: Piosenka, dzwiek: D
 
   // --- Sterowanie ---
   const klik = (s: string, akcja: () => void) =>
-    el(s).addEventListener("click", () => {
+    cel.querySelector(s)?.addEventListener("click", () => {
       dzwiek.obudz();
       akcja();
     });
@@ -206,56 +228,67 @@ export function pokazEkranGrania(cel: HTMLElement, piosenka: Piosenka, dzwiek: D
     if (postep.hasPointerCapture(e.pointerId)) przesun(e);
   });
 
-  document.addEventListener("visibilitychange", () => {
-    if (!document.hidden) return;
+  document.addEventListener(
+    "visibilitychange",
+    () => {
+      if (!document.hidden) return;
+      silnik.pauza();
+      dzwiek.cisza();
+    },
+    { signal },
+  );
+
+  let zamknijPytanie: (() => void) | undefined;
+  const zapytajOWyjscie = () => {
+    if (zamknijPytanie) return;
+    if (slucha || silnik.stan === "koniec") return wyjdz();
+    const gralo = wTrakcie();
     silnik.pauza();
-    dzwiek.cisza();
-  });
+    zamknijPytanie = zapytaj(cel, {
+      tekst: "Pauza. Gramy dalej?",
+      czytaj: ustawienia.czytanie,
+      dalej: () => {
+        zamknijPytanie = undefined;
+        dzwiek.obudz();
+        if (gralo) silnik.graj();
+      },
+      wyjdz,
+    });
+  };
+  klik(".p-dom", zapytajOWyjscie);
 
   const klatka = () => {
+    if (signal.aborted) return;
     planujDzwiek();
     rysuj();
     requestAnimationFrame(klatka);
   };
   klatka();
 
+  if (slucha) {
+    dzwiek.obudz();
+    silnik.graj();
+  }
+
   return {
-    pauzuj: () => {
-      const gralo = wTrakcie();
-      silnik.pauza();
+    wstecz: zapytajOWyjscie,
+    zniszcz: () => {
+      koniecEkranu.abort();
       dzwiek.cisza();
-      return gralo;
-    },
-    wznow: () => {
-      dzwiek.obudz();
-      silnik.graj();
     },
   };
 }
 
-function zbudujKlawiature(cel: HTMLElement): HTMLElement[] {
-  return Array.from({ length: LICZBA_KLAWISZY }, (_, i) => {
-    const { lewo, szerokosc } = polozenie(i + 1);
-    const k = document.createElement("div");
-    k.dataset.klawisz = String(i + 1);
-    k.style.left = `${lewo}%`;
-    k.style.width = `${szerokosc}%`;
-    k.innerHTML = `<b class="palec"></b><span class="nazwa">${nazwa(i + 1)}</span>`;
-    cel.append(k);
-    return k;
-  });
-}
-
-function rysujPasekNut(cel: HTMLElement, silnik: Silnik, od: number) {
+function rysujPasekNut(cel: HTMLElement, silnik: Silnik, od: number, nazwy: SystemNazw) {
   cel.replaceChildren(
-    ...silnik.zdarzenia.slice(od, od + 12).map((z, i) => {
+    ...silnik.zdarzenia.slice(od, od + 12).map((z, i, widoczne) => {
       const karta = document.createElement("div");
       karta.className = `karta${i === 0 ? " teraz" : ""}`;
-      karta.style.setProperty("--czas", String(z.koniec - z.start));
+      karta.style.setProperty("--czas", String((widoczne[i + 1]?.start ?? z.koniec) - z.start));
       for (const n of z.nuty) {
         const w = document.createElement("div");
         w.className = `nuta ${n.reka}`;
-        w.innerHTML = `<span>${nazwa(n.klawisz) || "●"}</span><b class="palec">${n.palec}</b>`;
+        w.innerHTML = `<span>${nazwaW(n.klawisz, nazwy) || (czyCzarny(n.klawisz) ? "●" : "")}</span><b class="palec">${n.palec}</b>`;
         karta.append(w);
       }
       return karta;

@@ -1,19 +1,103 @@
 import "./style.css";
+import { status, wczytaj, zapisz } from "./dane.ts";
 import { Dzwiek } from "./dzwiek.ts";
-import { pokazEkranGrania } from "./ekran-grania.ts";
 import { pilnujEkranu } from "./ekran.ts";
-import type { Piosenka } from "./piosenka.ts";
-import { strzezWstecz } from "./wstecz.ts";
+import { pokazEkranGrania } from "./ekran-grania.ts";
+import { pokazUstawianie } from "./ekran-ustawiania.ts";
+import { pokazWyborPiosenki, pokazWyborTrybu } from "./ekran-wyboru.ts";
+import { krokiUstawiania } from "./kroki.ts";
+import { zamilknij } from "./mowa.ts";
+import { receDoNauki, type Piosenka } from "./piosenka.ts";
+import { pokazStrefeRodzica } from "./strefa-rodzica.ts";
+import { postawStraznika, strzezWstecz } from "./wstecz.ts";
 
 // Każdy plik z folderu songs trafia tu sam, bez zmian w kodzie.
-const piosenki = Object.values(import.meta.glob<Piosenka>("../songs/*.json", { eager: true, import: "default" }));
+const wbudowane = Object.values(import.meta.glob<Piosenka>("../songs/*.json", { eager: true, import: "default" }));
+const dane = wczytaj();
+const wszystkie = () => [...wbudowane, ...dane.wlasne.filter((p) => !wbudowane.some((w) => w.id === p.id))];
 
-// Etapy 1-2: jedna piosenka od razu na ekranie. Wybór piosenek i zatwierdzanie przyjdą w etapie 3.
-const pierwsza = piosenki.find((p) => p.id === "wlazl-kotek") ?? piosenki[0]!;
+const cel = document.querySelector<HTMLElement>("#app")!;
+const dzwiek = new Dzwiek();
+
+/** Co ma zrobić "wstecz" na bieżącym ekranie. Bez tego jesteśmy na ekranie głównym i aplikacja może się zamknąć. */
+let wstecz: (() => void) | undefined;
+let posprzataj: (() => void) | undefined;
+
+function przejdz(ekran: { wstecz?: () => void; pilnuj?: boolean }) {
+  posprzataj?.();
+  posprzataj = undefined;
+  zamilknij();
+  wstecz = ekran.wstecz;
+  if (wstecz) postawStraznika();
+  pilnujEkranu(ekran.pilnuj ?? false);
+}
+
+function ekranGlowny() {
+  przejdz({});
+  pokazWyborPiosenki(cel, {
+    piosenki: wszystkie().filter((p) => status(p, dane) === "zatwierdzona"),
+    zagrane: dane.zagrane,
+    ustawienia: dane.ustawienia,
+    wybrano: ekranTrybu,
+    rodzic: ekranRodzica,
+  });
+}
+
+function ekranTrybu(piosenka: Piosenka) {
+  przejdz({ wstecz: ekranGlowny });
+  pokazWyborTrybu(cel, {
+    piosenka,
+    ustawienia: dane.ustawienia,
+    ucze: () => ekranUstawiania(piosenka),
+    posluchaj: () => ekranGrania(piosenka, "posluchaj", ekranGlowny),
+    wroc: ekranGlowny,
+  });
+}
+
+function ekranUstawiania(piosenka: Piosenka) {
+  przejdz({ wstecz: () => ekran.wstecz(), pilnuj: true });
+  const ekran = pokazUstawianie(cel, {
+    kroki: krokiUstawiania(piosenka, "ucze", dane.ustawienia.tempo, receDoNauki(piosenka)),
+    ustawienia: dane.ustawienia,
+    gotowe: () => ekranGrania(piosenka, "ucze", ekranGlowny),
+    wyjdz: () => ekranTrybu(piosenka),
+  });
+}
+
+function ekranGrania(piosenka: Piosenka, tryb: "ucze" | "posluchaj", wyjdz: () => void) {
+  przejdz({ wstecz: () => ekran.wstecz(), pilnuj: true });
+  const ekran = pokazEkranGrania(cel, {
+    piosenka,
+    dzwiek,
+    tryb,
+    ustawienia: dane.ustawienia,
+    wyjdz,
+    zagrano: () => {
+      if (dane.zagrane.includes(piosenka.id)) return;
+      dane.zagrane.push(piosenka.id);
+      zapisz(dane);
+    },
+  });
+  posprzataj = ekran.zniszcz;
+}
+
+function ekranRodzica() {
+  przejdz({ wstecz: ekranGlowny });
+  pokazStrefeRodzica(cel, {
+    dane,
+    piosenki: wszystkie,
+    wbudowane: wbudowane.map((p) => p.id),
+    posluchaj: (p) => ekranGrania(p, "posluchaj", ekranRodzica),
+    wroc: ekranGlowny,
+  });
+}
+
 document.addEventListener("contextmenu", (e) => e.preventDefault());
-const granie = pokazEkranGrania(document.querySelector<HTMLElement>("#app")!, pierwsza, new Dzwiek());
-pilnujEkranu();
-strzezWstecz(granie);
+strzezWstecz(
+  () => wstecz?.(),
+  () => wstecz !== undefined,
+);
+ekranGlowny();
 
 // Tryb offline tylko w zbudowanej aplikacji, żeby nie przeszkadzał przy pracy nad kodem.
 if (import.meta.env.PROD && "serviceWorker" in navigator) {

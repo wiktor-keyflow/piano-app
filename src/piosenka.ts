@@ -20,6 +20,8 @@ export interface Piosenka {
   tytul: string;
   poziom: 1 | 2 | 3 | 4 | 5;
   kategoria: string;
+  /** Nazwa rysunku z src/obrazki.ts; bez niej kafelek pokazuje nutę. */
+  obrazek?: string;
   grupa?: string;
   zrodlo: string;
   zrodlaNut: string[];
@@ -32,11 +34,14 @@ export interface Piosenka {
     oktawa: number;
     transpozycja: number;
     sustain: boolean;
+    metronom?: boolean;
     podklad?: Podklad;
   };
   prawa: NutaPliku[];
   lewa: NutaPliku[];
 }
+
+export const POZIOMY = ["Bardzo łatwe", "Łatwe", "Średnie", "Trudne", "Bardzo trudne"] as const;
 
 export type Reka = "prawa" | "lewa";
 

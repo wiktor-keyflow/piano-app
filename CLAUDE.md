@@ -3,10 +3,11 @@
 PWA na tablet dla sześcioletniego dziecka. Pełna specyfikacja: `PROMPT.md` (przed każdym etapem przeczytaj jego opis i opisy ekranów, których dotyczy). Fakty o keyboardzie: `docs/pss-f30.md`.
 
 ## Stan prac
-- Etapy 1 i 2 zrobione. Etap 2 (PWA, offline, blokada wygaszania, GitHub Pages) czeka na sprawdzenie na tablecie i "dalej". Następny: etap 3.
-- Do etapu 3: pokazać rodzicowi `ekranPilnowany()` w ustawieniach; pytanie po geście "wstecz" ma dostać wybór "Wyjdź" do listy piosenek.
+- Etapy 1-3 zrobione, 1 i 2 zatwierdzone. Etap 3 (ustawianie keyboardu, 5 kolęd, wybór piosenki, strefa rodzica, "Posłuchaj") czeka na sprawdzenie i "dalej". Następny: etap 4.
+- Do etapu 4: generator (`src/kroki.ts`) umie już kroki dla "Gram z zespołem", ale tryb jest ukryty. Trzeba zapamiętywać rodzaj akordów na tablecie (`PamiecKeyboardu`) i sprawdzić na keyboardzie, jak wyświetlacz pokazuje tempo.
+- Czytanie na głos nie działało na tablecie w etapie 2; `src/mowa.ts` przerobione w etapie 3, wynik pokazuje "Sprawdź głos" w strefie rodzica.
 - Testy keyboardu 1-7 wpisane w `docs/pss-f30.md`. Wszystkie potwierdzone.
-- Kod: `src/silnik.ts` (czas i skoki), `src/ekran-grania.ts`, `src/walidator.ts`. `npm run check` uruchamia typy, testy, walidację i build.
+- Kod: `src/main.ts` (przejścia między ekranami), `src/silnik.ts` (czas i skoki), `src/kroki.ts` (kroki ustawiania), `src/panel.ts` (rysunek keyboardu), `src/dane.ts` (pamięć tabletu), `src/walidator.ts`. `npm run check` uruchamia typy, testy, walidację i build.
 - `INSTRUKCJA.md` zostaje tylko na komputerze (jest w `.gitignore`). Commity podpisuj adresem noreply GitHuba ustawionym w tym repozytorium.
 - Numery klawiszy 1-37 obejmują czarne. W rozmowie z rodzicem podawaj też, który to biały klawisz od lewej, bo numery łatwo pomylić.
 - Po każdym etapie zaktualizuj tę sekcję.
@@ -20,7 +21,7 @@ PWA na tablet dla sześcioletniego dziecka. Pełna specyfikacja: `PROMPT.md` (pr
 
 ## Repozytorium jest publiczne
 - Nigdy nie zapisuj: imienia dziecka, nazwiska, adresu e-mail, haseł, zdjęć, PDF-a Yamahy.
-- `docs/instrukcja-yamaha.pdf` i `docs/zdjecia/` są w `.gitignore` i mają tam zostać.
+- Pliki `*.pdf` i `docs/zdjecia/` są w `.gitignore` i mają tam zostać.
 - Przed utworzeniem repozytorium na GitHubie sprawdź to wszystko i podaj, na jakim koncie powstanie.
 
 ## Technologia

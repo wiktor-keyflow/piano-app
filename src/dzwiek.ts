@@ -3,6 +3,8 @@ import { czestotliwosc } from "./klawisze.ts";
 
 export class Dzwiek {
   wlaczony = false;
+  /** O ile półtonów inaczej niż klawisz ma brzmieć dźwięk (oktawa i transpozycja keyboardu). */
+  przesuniecie = 0;
   private ctx: AudioContext | undefined;
   private glosy = new Set<{ osc: OscillatorNode[]; gain: GainNode }>();
 
@@ -16,7 +18,7 @@ export class Dzwiek {
   }
 
   nuta(klawisz: number, kiedy: number, sekundy: number) {
-    const f = czestotliwosc(klawisz);
+    const f = czestotliwosc(klawisz + this.przesuniecie);
     this.zagraj([[f, 1], [2 * f, 0.35], [3 * f, 0.12]], kiedy, sekundy, 0.22);
   }
 

@@ -1,5 +1,6 @@
 // Sprawdzanie plików piosenek. Używane przez "npm run validate-songs" i testy.
 import { bialychPrzed, czyCzarny } from "./klawisze.ts";
+import { OBRAZKI } from "./obrazki.ts";
 import { metrum, type NutaPliku, type Piosenka } from "./piosenka.ts";
 
 export interface Wynik {
@@ -39,6 +40,7 @@ export function sprawdzPiosenke(dane: unknown, nazwaPliku?: string): Wynik {
   if (p.wersjaFormatu !== 1) bledy.push("wersjaFormatu musi być równa 1");
   for (const pole of ["id", "tytul", "kategoria", "zrodlo"] as const)
     if (typeof p[pole] !== "string" || p[pole] === "") bledy.push(`brakuje pola "${pole}"`);
+  if (typeof p.id === "string" && !/^[a-z0-9-]+$/.test(p.id)) bledy.push("id może mieć tylko małe litery bez polskich znaków, cyfry i myślniki");
   if (nazwaPliku !== undefined && nazwaPliku !== `${p.id}.json`) bledy.push(`plik powinien nazywać się ${p.id}.json`);
   if (!calkowita(p.poziom, 1, 5)) bledy.push("poziom musi być od 1 do 5");
   if (!["do-sprawdzenia", "zatwierdzona"].includes(p.status)) bledy.push(`nieznany status "${p.status}"`);
@@ -74,9 +76,11 @@ export function sprawdzPiosenke(dane: unknown, nazwaPliku?: string): Wynik {
 
   // --- Ustawienia keyboardu ---
   if (!calkowita(kb.brzmienie, 0, 120)) bledy.push("brzmienie musi być od 0 do 120");
-  if (!Number.isInteger(kb.oktawa)) bledy.push("oktawa musi być liczbą całkowitą");
+  if (!calkowita(kb.oktawa, -1, 1)) bledy.push("oktawa musi być od -1 do 1");
   if (!calkowita(kb.transpozycja, -12, 12)) bledy.push("transpozycja musi być od -12 do 12");
   if (typeof kb.sustain !== "boolean") bledy.push("sustain musi być true albo false");
+  if (kb.metronom !== undefined && typeof kb.metronom !== "boolean") bledy.push("metronom musi być true albo false");
+  if (p.obrazek !== undefined && !OBRAZKI.includes(p.obrazek)) bledy.push(`nieznany obrazek "${p.obrazek}"; są: ${OBRAZKI.join(", ")}`);
   if (kb.podklad) sprawdzPodklad(p, bledy);
 
   // --- Rytm ---

@@ -2,6 +2,7 @@
   "wersjaFormatu": 1,
   "id": "wlazl-kotek",
   "tytul": "Wlazł kotek na płotek",
+  "obrazek": "kot",
   "poziom": 1,
   "kategoria": "dzieciece",
   "zrodlo": "melodia tradycyjna",
@@ -10,7 +11,7 @@
     "https://zpe.gov.pl/a/DLDN4kpnn",
     "https://zpe.gov.pl/a/D11zPe20M"
   ],
-  "status": "do-sprawdzenia",
+  "status": "zatwierdzona",
   "metrum": "3/4",
   "tempo": 90,
   "przedtakt": 0,

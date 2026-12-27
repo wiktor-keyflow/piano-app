@@ -59,10 +59,10 @@ header button { height: 64px; min-width: 64px; }
 .gora { position: relative; }
 .nuty { height: clamp(76px, 15vh, 130px); display: flex; gap: 6px; overflow: hidden; }
 .karta {
-  /* Szerokość pokazuje, jak długo trzymać. */
+  /* Szerokość pokazuje, ile czasu mija do następnej nuty. Lewa ręka jest po lewej, jak na klawiaturze. */
   flex: 0 0 calc(var(--czas) * clamp(100px, 10vw, 130px) - 6px);
+  min-width: fit-content;
   display: flex;
-  flex-direction: column;
   border: 3px solid #d3dce4;
   border-radius: 14px;
   overflow: hidden;
@@ -70,6 +70,7 @@ header button { height: 64px; min-width: 64px; }
 }
 .nuta {
   flex: 1;
+  min-width: 1.8em;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -178,9 +179,93 @@ button.glowny:active { background: #3d5163; }
 .granie .p-dalej, .czeka .p-graj, .czeka .tempa { display: none; }
 .czeka .p-dalej { display: inline-flex; min-width: 240px; }
 
-/* Pytanie po geście "wstecz" */
+/* Pytanie przy wychodzeniu z piosenki */
 .pytanie { position: fixed; inset: 0; z-index: 10; display: grid; place-items: center; background: color-mix(in srgb, var(--tlo) 94%, transparent); }
 .pytanie > div { display: flex; flex-direction: column; align-items: center; gap: 32px; }
-.pytanie > div > svg { width: 120px; height: 120px; }
-.pytanie p { margin: 0; font-size: 44px; font-weight: 700; }
 .pytanie .p-gramy { min-width: 300px; }
+.pytanie .grupa { gap: 40px; }
+
+/* --- Wspólne dla ekranów z etapu 3 --- */
+.instrukcja { display: flex; align-items: center; justify-content: center; gap: 20px; }
+.instrukcja p { margin: 0; font-size: clamp(28px, 3.6vw, 46px); font-weight: 700; line-height: 1.15; }
+.srodek { min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(12px, 3vh, 32px); padding: 0 20px; }
+.gwiazdki { color: #d99a12; letter-spacing: 2px; white-space: nowrap; }
+.gwiazdki i { color: #cdd6de; font-style: normal; }
+.obrazek { width: 100px; height: 100px; }
+
+/* Wybór piosenki */
+.wybor, .rodzic { height: 100dvh; display: grid; grid-template-rows: auto minmax(0, 1fr); padding-top: var(--odstep); gap: var(--odstep); }
+.wybor header { justify-content: space-between; }
+.wybor header button.zakladka { height: 96px; min-width: 210px; font-size: 28px; }
+.zakladka .obrazek { width: 64px; height: 64px; }
+.polki, .tresc { overflow-y: auto; padding: 0 20px 24px; }
+.wybor h2, .rodzic h2 { margin: 16px 0 12px; font-size: 24px; }
+.kafelki { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 20px; }
+button.kafelek { position: relative; height: 200px; flex-direction: column; font-size: 22px; line-height: 1.15; padding: 14px; }
+.kafelek > .obrazek { width: 104px; height: 104px; }
+.zagrana { position: absolute; top: 10px; right: 10px; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--tekst); color: #fff; }
+.zagrana svg { width: 26px; height: 26px; }
+.pusto { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px; }
+.pusto > svg { width: 140px; height: 140px; }
+.p-rodzic { position: relative; overflow: hidden; font-size: 16px; touch-action: none; }
+.p-rodzic::after { content: ""; position: absolute; left: 0; bottom: 0; height: 8px; width: 0; background: var(--tekst); }
+.p-rodzic.trzymany::after { width: 100%; transition: width var(--ms) linear; }
+
+/* Wybór trybu */
+.tryb { height: 100dvh; display: grid; grid-template-rows: auto minmax(0, 1fr); padding: var(--odstep) 0; }
+.tryb .gwiazdki { font-size: 28px; }
+.tryb .grupa { gap: 40px; }
+button.duzy { flex-direction: column; width: 300px; height: 240px; font-size: 32px; gap: 20px; }
+.duzy svg { width: 110px; height: 110px; }
+
+/* Ustawianie keyboardu */
+.ustawianie { height: 100dvh; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; gap: var(--odstep); padding: var(--odstep) 0; }
+.ustawianie header { justify-content: space-between; }
+.ustawianie header .instrukcja { flex: 1; justify-content: flex-start; }
+.ustawianie .p-pomin { font-size: 17px; }
+.ustawianie .glowny { min-width: 260px; }
+.ustawianie .p-nie { height: 96px; min-width: 160px; font-size: 26px; }
+.srodek > .panel { flex: 0 1 auto; min-height: 0; width: 100%; height: 100%; }
+.srodek > .wyswietlacz { height: min(46vh, 340px); }
+.led { fill: none; stroke: #ff3b30; stroke-width: 4; stroke-linecap: round; }
+.led circle { fill: #ff3b30; stroke: none; }
+.miga .led { animation: miga 1s steps(1) infinite; }
+@keyframes miga { 50% { opacity: 0.08; } }
+.licznik { display: flex; gap: 16px; }
+.licznik b { display: grid; place-items: center; width: 52px; height: 52px; border: 3px solid #c3cdd6; border-radius: 50%; font-size: 26px; color: #7d8f9f; }
+.licznik .teraz { background: #2b7de0; border-color: #2b7de0; color: #fff; }
+.licznik .zrobiona { background: #c3cdd6; color: #fff; }
+.razy { font-size: 36px; font-weight: 800; }
+.trzymaj-pasek { width: min(420px, 60%); height: 20px; flex: none; border-radius: 10px; background: #dbe3ea; overflow: hidden; }
+.trzymaj-pasek i { display: block; height: 100%; background: #2b7de0; animation: trzymaj 2.5s linear infinite; }
+@keyframes trzymaj { from { width: 0; } 70%, to { width: 100%; } }
+
+/* Rysunek panelu */
+.panel text { text-anchor: middle; font-family: inherit; }
+.p-napis { font-size: 6.5px; font-weight: 700; fill: #4b5660; }
+.p-napis.cyfra { font-size: 10px; }
+.p-szary { opacity: 0.45; }
+.p-szary .guzik { fill: #6b7781; }
+.p-swieci .guzik { fill: #2b7de0; }
+.p-swieci .obrys { fill: #fff; stroke: #2b7de0; stroke-width: 3; }
+.p-swieci .p-napis { fill: #000; }
+.p-swieci.trzymaj .guzik { fill: #ea7f12; }
+.p-swieci.trzymaj .obrys { stroke: #ea7f12; }
+.panel .p-kolej { font-size: 22px; font-weight: 800; fill: #1259ad; }
+
+/* Strefa rodzica */
+.rodzic section { max-width: 1100px; margin: 0 auto; padding-bottom: 12px; font-size: 18px; }
+.rodzic section p { margin: 0 0 12px; }
+.rodzic button { height: 64px; font-size: 17px; }
+.rodzic button svg { width: 26px; height: 26px; }
+.wiersz { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; padding: 12px; margin-bottom: 10px; border: 2px solid #d3dce4; border-radius: 16px; background: #fff; }
+.wiersz .opis { flex: 1 1 240px; display: flex; flex-direction: column; gap: 4px; }
+.wiersz em { font-style: normal; font-weight: 700; color: #a85400; }
+.wiersz.zatwierdzona em { color: #1259ad; }
+.wiersz input { flex: 1 1 200px; height: 56px; padding: 0 14px; border: 2px solid #d3dce4; border-radius: 12px; font: inherit; user-select: text; -webkit-user-select: text; }
+.p-zatwierdz { min-width: 150px; }
+.ustawienie { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid #dbe3ea; }
+.ustawienie .grupa { gap: 12px; }
+.ustawienie > span { flex: 1 1 260px; }
+
+.duza-ikona svg { width: 120px; height: 120px; }

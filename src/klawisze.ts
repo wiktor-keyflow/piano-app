@@ -3,10 +3,16 @@
 export const LICZBA_KLAWISZY = 37;
 export const LICZBA_BIALYCH = 22;
 
+export type SystemNazw = "litery" | "solmizacja" | "brak";
+
 const NAZWY = ["C", "", "D", "", "E", "F", "", "G", "", "A", "", "H"] as const;
+const SOLMIZACJA: Record<string, string> = { C: "do", D: "re", E: "mi", F: "fa", G: "sol", A: "la", H: "si" };
 
 /** Nazwa białego klawisza; czarne mają pustą nazwę. */
 export const nazwa = (klawisz: number): string => NAZWY[(klawisz - 1) % 12] ?? "";
+
+export const nazwaW = (klawisz: number, system: SystemNazw): string =>
+  system === "brak" ? "" : system === "litery" ? nazwa(klawisz) : (SOLMIZACJA[nazwa(klawisz)] ?? "");
 
 export const czyCzarny = (klawisz: number) => nazwa(klawisz) === "";
 
@@ -19,6 +25,12 @@ export function bialychPrzed(klawisz: number): number {
   let ile = 0;
   for (let k = 1; k < klawisz; k++) if (!czyCzarny(k)) ile++;
   return ile;
+}
+
+/** Numer klawisza dla n-tego białego od lewej (liczonego od 0). */
+export function bialyKlawisz(n: number): number | undefined {
+  for (let k = 1; k <= LICZBA_KLAWISZY; k++) if (!czyCzarny(k) && bialychPrzed(k) === n) return k;
+  return undefined;
 }
 
 const SZER_BIALEGO = 100 / LICZBA_BIALYCH;

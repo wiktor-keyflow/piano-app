@@ -9,6 +9,12 @@ export const IKONY = {
   graj: svg('<path d="M7 3v18l14-9z"/>'),
   pauza: svg('<path d="M5 4h5v16H5zM14 4h5v16h-5z"/>'),
   dalej: svg('<path d="M3 9h10V3l9 9-9 9v-6H3z"/>'),
+  dom: svg('<path d="M12 3 2 12h3v9h5v-6h4v6h5v-9h3z"/>'),
+  wroc: svg('<path d="M21 9H11V3L2 12l9 9v-6h10z"/>'),
+  tak: svg('<path d="m4 13 5 5L20 6" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>'),
+  nie: svg('<path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>'),
+  rodzic: svg('<circle cx="9" cy="6" r="4"/><path d="M2 21v-4q0-5 7-5 5 0 6 3-3 1-3 6z"/><circle cx="18" cy="13" r="3"/><path d="M14 21q0-4 4-4t4 4z"/>'),
+  klawiatura: svg('<path d="M2 5h20v14H2z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M7 5v14M12 5v14M17 5v14" stroke="currentColor" stroke-width="1.500"/><path d="M5.500 5h3v8h-3zM10.500 5h3v8h-3zM15.500 5h3v8h-3z"/>'),
   dzwiekWl: svg(glosnik + linia("M16 8q3 4 0 8M19 5q5 7 0 14")),
   dzwiekWyl: svg(glosnik + linia("M16.500 9l5.500 6M22 9l-5.500 6")),
   /** Otwarta dłoń: "stój, poczekaj". */
