@@ -3,8 +3,8 @@
 PWA na tablet dla sześcioletniego dziecka. Pełna specyfikacja: `PROMPT.md` (przed każdym etapem przeczytaj jego opis i opisy ekranów, których dotyczy). Fakty o keyboardzie: `docs/pss-f30.md`.
 
 ## Stan prac
-- Etap **1 - klawiatura i odtwarzanie** zrobiony, czeka na sprawdzenie przez rodzica i "dalej". Następny: etap 2 (tablet).
-- Testy keyboardu 1-7 wpisane w `docs/pss-f30.md`. Do dopytania: czy brzmienie 040 po wybraniu podkładu brzmi jak instrument dęty.
+- Etap **1 - klawiatura i odtwarzanie** sprawdzony przez rodzica; po uwagach poprawiono obwódkę następnego klawisza i powtórzone nuty. Czeka na "dalej". Repozytorium ma powstać na koncie GitHub, na którym rodzic jest zalogowany (potwierdzone). Następny: etap 2 (tablet).
+- Testy keyboardu 1-7 wpisane w `docs/pss-f30.md`. Wszystkie potwierdzone.
 - Kod: `src/silnik.ts` (czas i skoki), `src/ekran-grania.ts`, `src/walidator.ts`. `npm run check` uruchamia typy, testy, walidację i build.
 - `INSTRUKCJA.md` zostaje tylko na komputerze (jest w `.gitignore`). Commity podpisuj adresem noreply GitHuba ustawionym w tym repozytorium.
 - Numery klawiszy 1-37 obejmują czarne. W rozmowie z rodzicem podawaj też, który to biały klawisz od lewej, bo numery łatwo pomylić.

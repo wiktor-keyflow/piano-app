@@ -132,6 +132,10 @@ export class Silnik {
     return cwiercnuty / this.cwiercNaSekunde();
   }
 
+  cwiercnuty(sekundy: number): number {
+    return sekundy * this.cwiercNaSekunde();
+  }
+
   graj() {
     const stan = this.stan;
     if (this._czekaj || this.zdarzenia.length === 0 || stan === "gra" || stan === "odliczanie") return;
@@ -257,12 +261,15 @@ export class Silnik {
   }
 }
 
+/** Czy po tej nucie od razu jest ten sam klawisz? */
+export const czyPowtorka = (nuta: Nuta, nastepne: Nuta[]): boolean =>
+  nastepne.some((n) => n.klawisz === nuta.klawisz && Math.abs(n.start - nuta.start - nuta.czas) < EPS);
+
 /**
- * Krótka przerwa w podświetleniu pod koniec nuty, gdy zaraz po niej jest ten sam klawisz.
- * Dzięki niej dwie takie same nuty mrugają osobno.
+ * Kiedy zgasić klawisz. Zwykle na końcu nuty, ale przed powtórką tego samego klawisza wcześniej,
+ * żeby było widać: puść i naciśnij jeszcze raz. "przerwa" to czas zgaszenia w ćwierćnutach.
  */
-export function czyMrugnac(nuta: Nuta, pozycja: number, nastepne: Nuta[]): boolean {
+export function kiedyZgasic(nuta: Nuta, nastepne: Nuta[], przerwa: number): number {
   const koniec = nuta.start + nuta.czas;
-  const powtorka = nastepne.some((n) => n.klawisz === nuta.klawisz && Math.abs(n.start - koniec) < EPS);
-  return powtorka && pozycja > koniec - Math.min(0.3, nuta.czas * 0.4);
+  return czyPowtorka(nuta, nastepne) ? koniec - Math.min(przerwa, nuta.czas * 0.45) : koniec;
 }

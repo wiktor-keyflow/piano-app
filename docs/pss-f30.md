@@ -84,7 +84,7 @@ Pełne listy: instrukcja, str. 12-15.
 ## Testy na prawdziwym keyboardzie (robi rodzic, wynik wpisuje Claude Code)
 1. Ustaw brzmienie 040, podkład 172, tempo 80 i OCTAVE w prawo. Wyłącz i włącz. Czy wszystko wróciło do początku? Wynik: TAK, wszystko wróciło do początku.
 2. Co pokazuje wyświetlacz zaraz po włączeniu i czy cała klawiatura gra fortepianem? Wynik: wyświetlacz pokazuje "00.1" (001 z kropką), klawiatura gra fortepianem.
-3. Wybierz podkład 172, POTEM brzmienie 040. Czy START/STOP nadal włącza podkład, a klawisze 13-37 grają fletem? Wynik: TAK, START/STOP nadal włącza podkład. Brzmienie 040: rodzic odpowiedział "nie fletem", bo na keyboardzie 040-045 to grupa WOODWIND (dęte drewniane, flet do niej należy). Czy brzmienie zmienia się z fortepianu na dęte: do dopytania.
+3. Wybierz podkład 172, POTEM brzmienie 040. Czy START/STOP nadal włącza podkład, a klawisze 13-37 grają fletem? Wynik: TAK, START/STOP nadal włącza podkład. Brzmienie zmienia się z fortepianu na dęte (grupa WOODWIND 040-045, w tym flet).
 4. Naciśnij TEMPO/TAP i wpisz 0, 8, 0. Czy tempo to 80? Czy wystarczy 8, 0? Wynik: TAK, 0, 8, 0 działa. Wystarczy też samo 8, 0.
 5. Podkład 172, przytrzymaj FUNCTION i naciśnij klawisz 17. Czy numer miga i podkład rusza po naciśnięciu klawisza 1? Wynik: TAK, numer miga i podkład rusza po naciśnięciu klawisza 1.
 6. Przy podkładzie sprawdź, czy klawisz 12 gra akord, a klawisz 13 zwykły dźwięk. Wynik: TAK, klawisz 12 dołącza resztę zespołu, klawisz 13 gra zwykły dźwięk.

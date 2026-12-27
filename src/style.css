@@ -147,14 +147,19 @@ header button { height: 64px; min-width: 64px; }
 .czarny .nazwa { display: none; }
 
 /* Klawisz "teraz" musi być dużo mocniejszy niż obwódka następnego. */
-.klawisz.potem { box-shadow: inset 0 0 0 4px var(--obwodka); }
-.potem-prawa { --obwodka: #a5cbf5; }
-.potem-lewa { --obwodka: #f8cb98; }
+.klawisz.potem { box-shadow: inset 0 0 0 6px var(--obwodka); }
+.potem-prawa { --obwodka: #5ea5f2; }
+.potem-lewa { --obwodka: #f3a352; }
 .klawisz.prawa { --pelny: #2b7de0; --jasny: #86bdf8; }
 .klawisz.lewa { --pelny: #ea7f12; --jasny: #fabd7c; }
 .klawisz.teraz { background: linear-gradient(to top, var(--pelny) var(--ile, 0%), var(--jasny) var(--ile, 0%)); }
 .klawisz.teraz .palec { visibility: visible; }
 .klawisz.teraz .nazwa { color: #000; }
+/* Ten sam klawisz drugi raz z rzędu: kółko z palcem wyraźnie "stuka". */
+.jeszcze-raz .palec { animation: stuk 0.35s ease-out; }
+@keyframes stuk {
+  from { transform: translateY(-70%) scale(1.7); }
+}
 
 /* Sterowanie */
 footer { display: flex; align-items: center; justify-content: space-between; gap: 24px; }

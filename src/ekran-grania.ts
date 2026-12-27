@@ -2,7 +2,7 @@ import type { Dzwiek } from "./dzwiek.ts";
 import { IKONY } from "./ikony.ts";
 import { czyCzarny, LICZBA_KLAWISZY, nazwa, polozenie } from "./klawisze.ts";
 import { receDoNauki, type Piosenka } from "./piosenka.ts";
-import { czyMrugnac, Silnik, type Nuta } from "./silnik.ts";
+import { czyPowtorka, kiedyZgasic, Silnik, type Nuta } from "./silnik.ts";
 
 const TEMPA = [
   { mnoznik: 0.5, obrazek: "🐢", opis: "Żółw, wolno" },
@@ -10,7 +10,7 @@ const TEMPA = [
   { mnoznik: 1, obrazek: "🐇", opis: "Królik, szybko" },
 ];
 const ZAPAS_DZWIEKU = 0.12; // sekundy: tyle wcześniej planujemy dźwięki
-const MRUGNIECIE_MS = 180;
+const PRZERWA_MS = 350; // na tyle gaśnie klawisz przed powtórką tej samej nuty
 const PRZYTRZYMANIE_MS = 500;
 const POWTARZANIE_MS = 600;
 
@@ -91,11 +91,16 @@ export function pokazEkranGrania(cel: HTMLElement, piosenka: Piosenka, dzwiek: D
 
     const nastepne = silnik.nastepne;
     const zgas = performance.now() < mrugajDo;
+    const przerwa = silnik.cwiercnuty(PRZERWA_MS / 1000);
     const teraz = new Map<number, Nuta>();
+    const zgaszone = new Set<number>();
     for (const n of silnik.aktywne) {
-      if (!zgas && !(stan === "gra" && czyMrugnac(n, pozycja, nastepne))) teraz.set(n.klawisz, n);
+      if (zgas || (stan === "gra" && pozycja >= kiedyZgasic(n, nastepne, przerwa))) zgaszone.add(n.klawisz);
+      else teraz.set(n.klawisz, n);
     }
-    const potem = new Map(nastepne.map((n) => [n.klawisz, n]));
+    // Klawisz przed powtórką gaśnie całkiem, razem z obwódką.
+    const potem = new Map(nastepne.filter((n) => !zgaszone.has(n.klawisz)).map((n) => [n.klawisz, n]));
+    const poprzednie = silnik.zdarzenia[silnik.indeks - 1]?.nuty ?? [];
     klawisze.forEach((k, i) => {
       const nuta = teraz.get(i + 1);
       const kolejna = potem.get(i + 1);
@@ -103,11 +108,12 @@ export function pokazEkranGrania(cel: HTMLElement, piosenka: Piosenka, dzwiek: D
         "klawisz",
         czyCzarny(i + 1) ? "czarny" : "bialy",
         nuta ? `teraz ${nuta.reka}` : "",
+        nuta && poprzednie.some((n) => czyPowtorka(n, [nuta])) ? "jeszcze-raz" : "",
         kolejna ? `potem potem-${kolejna.reka}` : "",
       ].join(" ");
       if (k.className !== klasa) k.className = klasa;
       if (nuta) {
-        k.style.setProperty("--ile", `${Math.min(100, ((pozycja - nuta.start) / nuta.czas) * 100)}%`);
+        k.style.setProperty("--ile", `${Math.min(100, ((pozycja - nuta.start) / (kiedyZgasic(nuta, nastepne, przerwa) - nuta.start)) * 100)}%`);
         const kolko = k.firstElementChild!;
         if (kolko.textContent !== String(nuta.palec)) kolko.textContent = String(nuta.palec);
       }
@@ -162,7 +168,7 @@ export function pokazEkranGrania(cel: HTMLElement, piosenka: Piosenka, dzwiek: D
     const zagrane = silnik.zdarzenia[silnik.indeks]?.nuty ?? [];
     const powtorka = silnik.nastepne.some((n) => zagrane.some((z) => z.klawisz === n.klawisz));
     silnik.dalej();
-    if (powtorka) mrugajDo = performance.now() + MRUGNIECIE_MS;
+    if (powtorka) mrugajDo = performance.now() + PRZERWA_MS;
     planujDzwiek(); // najpierw ucisza poprzednią nutę
     for (const n of zagrane) dzwiek.nuta(n.klawisz, dzwiek.zegar(), silnik.sekundy(n.czas));
   });

@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import kotek from "../songs/wlazl-kotek.json";
 import type { Piosenka } from "../src/piosenka.ts";
-import { czyMrugnac, Silnik } from "../src/silnik.ts";
+import { kiedyZgasic, Silnik } from "../src/silnik.ts";
 
 const piosenka = { ...kotek, tempo: 60 } as Piosenka; // 60 = jedna ćwierćnuta na sekundę
 let czas = 0;
@@ -192,13 +192,13 @@ describe("czekaj na mnie", () => {
   });
 });
 
-it("dwie takie same nuty mrugają osobno, różne nie", () => {
+it("przed powtórką tej samej nuty klawisz gaśnie wcześniej, przed inną nie", () => {
   const [g, e1, e2] = s.zdarzenia.map((z) => z.nuty[0]!);
-  expect(czyMrugnac(e1!, 1.5, [e2!])).toBe(false);
-  expect(czyMrugnac(e1!, 1.9, [e2!])).toBe(true);
-  expect(czyMrugnac(g!, 0.9, [e1!])).toBe(false);
+  expect(kiedyZgasic(g!, [e1!], 0.35)).toBe(1);
+  expect(kiedyZgasic(e1!, [e2!], 0.35)).toBeCloseTo(1.65);
+  // Bardzo krótka nuta: zawsze świeci dłużej niż połowę swojego czasu.
+  expect(kiedyZgasic(e1!, [e2!], 5)).toBeCloseTo(1.55);
 });
-
 it("obie ręce: nuty zaczynające się razem są jednym krokiem", () => {
   s = new Silnik(piosenka, ["prawa", "lewa"], () => czas);
   expect(klawisze()).toEqual([1, 20]);
