@@ -1,0 +1,20 @@
+{
+  "name": "piano-app",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "validate-songs": "node scripts/validate-songs.ts",
+    "build": "vite build",
+    "check": "npm run typecheck && npm run test && npm run validate-songs && npm run build"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
+  }
+}

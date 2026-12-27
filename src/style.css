@@ -1,0 +1,174 @@
+:root {
+  --prawa-jasny: #c3defd;
+  --prawa-ciemny: #1259ad;
+  --lewa-jasny: #fde0bf;
+  --lewa-ciemny: #a85400;
+  --tekst: #22313f;
+  --tlo: #f6f8fa;
+  --odstep: clamp(6px, 1.4vh, 16px);
+  font-family: system-ui, "Segoe UI", Roboto, sans-serif;
+  color: var(--tekst);
+  background: var(--tlo);
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  margin: 0;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.granie {
+  height: 100dvh;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  gap: var(--odstep);
+  padding: var(--odstep) 0;
+}
+header, footer, .gora { padding: 0 20px; }
+header { display: flex; align-items: center; gap: 24px; }
+h1 { flex: 1; margin: 0; font-size: clamp(22px, 2.6vw, 34px); }
+
+button {
+  min-width: 72px;
+  height: 72px;
+  padding: 0 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  border: 3px solid #d3dce4;
+  border-radius: 20px;
+  background: #fff;
+  color: inherit;
+  font-family: inherit;
+  font-size: 20px;
+  font-weight: 600;
+  touch-action: manipulation;
+  cursor: pointer;
+}
+button:active { background: #e6edf3; }
+button svg { width: 38px; height: 38px; pointer-events: none; }
+button[aria-pressed="true"] { border-color: var(--tekst); background: #e2e9ef; }
+header button { height: 64px; min-width: 64px; }
+
+/* Najbliższe nuty i postęp */
+.gora { position: relative; }
+.nuty { height: clamp(76px, 15vh, 130px); display: flex; gap: 6px; overflow: hidden; }
+.karta {
+  /* Szerokość pokazuje, jak długo trzymać. */
+  flex: 0 0 calc(var(--czas) * clamp(100px, 10vw, 130px) - 6px);
+  display: flex;
+  flex-direction: column;
+  border: 3px solid #d3dce4;
+  border-radius: 14px;
+  overflow: hidden;
+  background: #fff;
+}
+.nuta {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  font-size: clamp(22px, 2.6vw, 34px);
+  font-weight: 700;
+  line-height: 1;
+}
+.karta.teraz { border-color: var(--tekst); }
+.karta.teraz .prawa { background: var(--prawa-jasny); }
+.karta.teraz .lewa { background: var(--lewa-jasny); }
+.palec {
+  display: grid;
+  place-items: center;
+  width: 1.6em;
+  height: 1.6em;
+  border: 2px solid var(--prawa-ciemny);
+  border-radius: 50%;
+  background: #fff;
+  color: var(--prawa-ciemny);
+  font-size: clamp(15px, 1.7vw, 22px);
+  line-height: 1;
+}
+.lewa .palec { border-color: var(--lewa-ciemny); color: var(--lewa-ciemny); }
+
+.postep { height: 64px; display: flex; align-items: center; touch-action: none; cursor: pointer; }
+.tor { width: 100%; height: 20px; border-radius: 10px; background: #dbe3ea; overflow: hidden; pointer-events: none; }
+.zrobione { width: 0; height: 100%; background: #7d8f9f; }
+
+.napis {
+  position: absolute;
+  inset: 0 20px;
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--tlo) 88%, transparent);
+  font-size: clamp(90px, 17vh, 150px);
+  font-weight: 800;
+  line-height: 1;
+  pointer-events: none;
+}
+
+/* Klawiatura: na całą szerokość, nie wyższa niż wolne miejsce */
+.klawiatura {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  max-height: 27vw;
+  align-self: center;
+  border-top: 6px solid #3a4753;
+}
+.klawisz {
+  position: absolute;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  padding-bottom: 8px;
+  border: 1px solid #8a98a5;
+  border-top: 0;
+  border-radius: 0 0 8px 8px;
+}
+.bialy { height: 100%; background: #fff; }
+.czarny { height: 60%; z-index: 1; background: #2b333b; border-color: #2b333b; }
+.klawisz .palec {
+  visibility: hidden;
+  width: min(1.7em, 92%);
+  height: auto;
+  aspect-ratio: 1;
+  font-size: clamp(17px, 2vw, 28px);
+}
+.nazwa { font-size: clamp(17px, 2vw, 28px); font-weight: 700; line-height: 1; }
+.czarny .nazwa { display: none; }
+
+/* Klawisz "teraz" musi być dużo mocniejszy niż obwódka następnego. */
+.klawisz.potem { box-shadow: inset 0 0 0 4px var(--obwodka); }
+.potem-prawa { --obwodka: #a5cbf5; }
+.potem-lewa { --obwodka: #f8cb98; }
+.klawisz.prawa { --pelny: #2b7de0; --jasny: #86bdf8; }
+.klawisz.lewa { --pelny: #ea7f12; --jasny: #fabd7c; }
+.klawisz.teraz { background: linear-gradient(to top, var(--pelny) var(--ile, 0%), var(--jasny) var(--ile, 0%)); }
+.klawisz.teraz .palec { visibility: visible; }
+.klawisz.teraz .nazwa { color: #000; }
+
+/* Sterowanie */
+footer { display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+.grupa { display: flex; align-items: center; gap: 20px; }
+button.glowny {
+  height: 96px;
+  min-width: 120px;
+  border-color: var(--tekst);
+  background: var(--tekst);
+  color: #fff;
+  font-size: 26px;
+}
+button.glowny:active { background: #3d5163; }
+.glowny svg { width: 52px; height: 52px; }
+.p-tempo { font-size: 38px; }
+.granie .p-dalej, .czeka .p-graj, .czeka .tempa { display: none; }
+.czeka .p-dalej { display: inline-flex; min-width: 240px; }

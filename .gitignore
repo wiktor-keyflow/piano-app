@@ -1,0 +1,11 @@
+# Prywatne / cudze - nigdy do publicznego repozytorium
+docs/instrukcja-yamaha.pdf
+docs/zdjecia/
+INSTRUKCJA.md
+.env*
+
+# Narzędzia
+node_modules/
+dist/
+*.log
+.claude/settings.local.json
