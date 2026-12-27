@@ -56,7 +56,7 @@ export function pokazUstawianie(cel: HTMLElement, { kroki, ustawienia, gotowe, w
           el.firstElementChild!.textContent = String(palec + 1);
         });
     }
-    podlaczCzytanie(cel, krok.napis, ustawienia.czytanie);
+    podlaczCzytanie(cel, krok.typ === "wpisz" ? krok.czytaj : krok.napis, ustawienia.czytanie);
     klik(cel, ".p-pomin", gotowe);
     klik(cel, ".p-wroc", wroc);
     klik(cel, ".p-dalej-krok", dalej);
@@ -73,16 +73,12 @@ export function pokazUstawianie(cel: HTMLElement, { kroki, ustawienia, gotowe, w
 function obraz(krok: Krok): string {
   switch (krok.typ) {
     case "nacisnij": {
-      const licznik = krok.licznik
-        ? `<div class="licznik" aria-hidden="true">${Array.from({ length: krok.licznik.ile }, (_, n) => {
-            const nr = n + 1;
-            return `<b class="${nr === krok.licznik!.ktory ? "teraz" : nr < krok.licznik!.ktory ? "zrobiona" : ""}">${nr}</b>`;
-          }).join("")}</div>`
-        : "";
       // Długie przytrzymanie: pasek, który się wypełnia, i gasnące cyferki.
       const dlugo = krok.dlugo ? `<div class="trzymaj-pasek" aria-hidden="true"><i></i></div>` : "";
-      return `${licznik}${rysujPanel({ przycisk: krok.przycisk })}${dlugo}${razy(krok.razy)}`;
+      return `${rysujPanel({ przycisk: krok.przycisk })}${dlugo}${razy(krok.razy)}`;
     }
+    case "wpisz":
+      return `<div class="numer" aria-hidden="true">${krok.cyfry.map((c) => `<b>${c}</b>`).join("<i>➜</i>")}</div>${rysujPanel({ cyfry: krok.cyfry })}`;
     case "trzymaj":
       return rysujPanel({ klawisz: krok.klawisz }) + razy(krok.razy);
     case "sprawdz":

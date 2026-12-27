@@ -43,7 +43,7 @@ Budujesz aplikację na tablet dla sześcioletniej dziewczynki, która uczy się 
 ### 3. Ustawianie keyboardu krok po kroku
 - Jeden krok na ekran: "Najpierw naciśnij to", "Teraz to", "Potem to". Na dole wielki przycisk "Zrobione" i mniejszy "Wróć".
 - Na każdym kroku narysowany panel PSS-F30 (własny, uproszczony SVG wg docs/pss-f30.md, bez logo Yamahy). Właściwy przycisk mocno podświetlony, reszta wyszarzona.
-- Numery wpisujemy cyfra po cyfrze: przy 040 podświetl 0, potem 4, potem 0, z licznikiem 1-2-3. Potem pokaż rysunek wyświetlacza: "Widzisz takie cyferki?" z odpowiedziami "Tak" / "Nie". "Nie" wraca do początku tego numeru.
+- Cały numer wpisujemy na jednym ekranie: "Wpisz 0 4 0", podświetlone wszystkie potrzebne cyfry i jedno "Zrobione". Potem pokaż rysunek wyświetlacza: "Widzisz takie cyferki?" z odpowiedziami "Tak" / "Nie". "Nie" wraca do początku tego numeru.
 - Funkcje wymagające przytrzymania pokaż jako dwie dłonie: "Trzymaj ten", "i naciśnij ten".
 - Kroków NIE piszemy ręcznie. Generuje je jedna funkcja na podstawie pola "keyboard" w piosence, trybu i wybranego tempa. Funkcja ma testy.
 - Pierwszy krok zawsze doprowadza keyboard do znanego stanu: wyłącz i włącz (o ile test 1 w docs/pss-f30.md to potwierdzi).

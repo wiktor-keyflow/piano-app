@@ -36,11 +36,13 @@ const KLAWIATURA = { x: 85, y: 235, w: 922, h: 195 };
 
 export interface Podswietlenie {
   przycisk?: Przycisk;
+  /** Wszystkie cyfry numeru naraz; kolejność pokazuje duży napis nad rysunkiem. */
+  cyfry?: number[];
   /** Krok z FUNCTION: przycisk trzyma lewa ręka, klawisz naciska prawa. */
   klawisz?: number;
 }
 
-export function rysujPanel({ przycisk, klawisz }: Podswietlenie): string {
+export function rysujPanel({ przycisk, cyfry = [], klawisz }: Podswietlenie): string {
   const zKlawiatura = klawisz !== undefined;
   const swieci = zKlawiatura ? "funkcja" : przycisk;
   // Bez klawiszy pokazujemy sam panel w dużym powiększeniu, bo prawdziwe przyciski są malutkie.
@@ -61,7 +63,7 @@ export function rysujPanel({ przycisk, klawisz }: Podswietlenie): string {
       <rect x="822" y="54" width="190" height="146" rx="8" fill="#3a4550"/>
       <rect x="693" y="70" width="85" height="44" fill="#2b333b"/>
     </g>
-    ${Object.entries(MIEJSCA).map(([id, m]) => rysujPrzycisk(m, id === swieci, zKlawiatura)).join("")}
+    ${Object.entries(MIEJSCA).map(([id, m]) => rysujPrzycisk(m, id === swieci || cyfry.some((c) => id === `cyfra${c}`), zKlawiatura)).join("")}
     ${zKlawiatura ? klawisze(klawisz) : ""}
     ${swieci ? dlon(MIEJSCA[swieci]!, zKlawiatura) : ""}
   </svg>`;

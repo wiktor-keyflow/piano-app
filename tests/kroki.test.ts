@@ -15,6 +15,8 @@ const podklad = (z: Partial<Podklad> = {}): Podklad => ({ styl: 172, akordy: "sm
 const skrot = (k: Krok): string =>
   k.typ === "nacisnij"
     ? k.przycisk + (k.dlugo ? "(długo)" : "") + (k.razy && k.razy > 1 ? `x${k.razy}` : "")
+    : k.typ === "wpisz"
+      ? `wpisz${k.cyfry.join("")}`
     : k.typ === "trzymaj"
       ? `F+${k.klawisz}${k.razy > 1 ? `x${k.razy}` : ""}${k.tylkoPoNie ? "?" : ""}`
       : k.typ === "sprawdz"
@@ -29,10 +31,10 @@ describe("kroki w trybie Uczę się", () => {
   it("bardzo łatwa piosenka ma najwyżej 3 kroki, podkład i tempo są pominięte", () => {
     expect(kroki(piosenka({ podklad: podklad({ glosnosc: 10 }) }))).toBe(`${START} ręce`);
   });
-  it("brzmienie wpisuje się cyfra po cyfrze i sprawdza na wyświetlaczu", () => {
-    expect(kroki(piosenka({ brzmienie: 40 }))).toBe(`${START} voice cyfra0 cyfra4 cyfra0 [04.0] ręce`);
+  it("cały numer brzmienia to jeden krok, a potem sprawdzenie na wyświetlaczu", () => {
+    expect(kroki(piosenka({ brzmienie: 40 }))).toBe(`${START} voice wpisz040 [04.0] ręce`);
     const k = krokiUstawiania(piosenka({ brzmienie: 40 }), "ucze", 1, ["prawa"]);
-    expect(k.flatMap((x) => (x.typ === "nacisnij" && x.licznik ? [x.licznik.ktory] : []))).toEqual([1, 2, 3]);
+    expect(k.find((x) => x.typ === "wpisz")).toMatchObject({ napis: "Wpisz 0 4 0", czytaj: "Wpisz: zero, cztery, zero" });
   });
   it("odpowiedź Nie wraca do początku tego numeru", () => {
     const k = krokiUstawiania(piosenka({ brzmienie: 40 }), "ucze", 1, ["prawa"]);
@@ -47,7 +49,7 @@ describe("kroki w trybie Uczę się", () => {
     expect(kroki(piosenka({ sustain: true }))).toBe(`${START} F+1 [Son] ręce`);
   });
   it("metronom potrzebuje też tempa", () => {
-    expect(kroki(piosenka({ metronom: true }), "ucze", 0.5)).toBe(`${START} tempo cyfra0 cyfra4 cyfra5 [045] F+9 ręce`);
+    expect(kroki(piosenka({ metronom: true }), "ucze", 0.5)).toBe(`${START} tempo wpisz045 [045] F+9 ręce`);
   });
 });
 
@@ -57,9 +59,9 @@ describe("kroki w trybie Gram z zespołem", () => {
     expect(kroki(p, "zespol", 0.75)).toBe(
       [
         START,
-        "songStyle cyfra1 cyfra7 cyfra2 [1.72]",
-        "voice cyfra0 cyfra4 cyfra0 [04.0]",
-        "tempo cyfra0 cyfra6 cyfra8 [068]",
+        "songStyle wpisz172 [1.72]",
+        "voice wpisz040 [04.0]",
+        "tempo wpisz068 [068]",
         "F+21? F+20 [FL1]",
         "F+13x2",
         "F+17 [1.72 miga]",

@@ -17,7 +17,9 @@ export type Przycisk =
   | `cyfra${number}`;
 
 export type Krok =
-  | { typ: "nacisnij"; napis: string; przycisk: Przycisk; dlugo?: boolean; razy?: number; licznik?: { ktory: number; ile: number } }
+  | { typ: "nacisnij"; napis: string; przycisk: Przycisk; dlugo?: boolean; razy?: number }
+  /** Cały numer na jednym ekranie. "czytaj": wersja dla głosu, żeby nie przeczytał 040 jako czterdzieści. */
+  | { typ: "wpisz"; napis: string; czytaj: string; cyfry: number[] }
   /** Przytrzymaj FUNCTION i naciśnij klawisz. "tylkoPoNie": krok pojawia się dopiero, gdy dziecko odpowie "Nie". */
   | { typ: "trzymaj"; napis: string; klawisz: number; razy: number; tylkoPoNie?: boolean }
   | { typ: "sprawdz"; napis: string; wyswietlacz: string; miga?: boolean; wrocDo: number }
@@ -29,6 +31,7 @@ export interface PamiecKeyboardu {
 }
 
 const WZGLEDNE = { transpozycja: 0, oktawa: 0, glosnosc: 12, tonacja: "SP0", brzmienie: 1 };
+const SLOWNIE = ["zero", "jeden", "dwa", "trzy", "cztery", "pięć", "sześć", "siedem", "osiem", "dziewięć"];
 const WIDZISZ = "Widzisz takie cyferki?";
 const TRZYMAJ = "Trzymaj ten i naciśnij ten";
 
@@ -50,14 +53,13 @@ export function krokiUstawiania(
     const poczatek = kroki.length;
     const cyfry = String(liczba).padStart(3, "0");
     kroki.push({ typ: "nacisnij", napis: "Teraz naciśnij to", przycisk });
-    [...cyfry].forEach((c, i) =>
-      kroki.push({
-        typ: "nacisnij",
-        napis: `${["Najpierw", "Potem", "Na koniec"][i]} naciśnij ${c}`,
-        przycisk: `cyfra${Number(c)}`,
-        licznik: { ktory: i + 1, ile: 3 },
-      }),
-    );
+    const lista = [...cyfry].map(Number);
+    kroki.push({
+      typ: "wpisz",
+      napis: `Wpisz ${lista.join(" ")}`,
+      czytaj: `Wpisz: ${lista.map((c) => SLOWNIE[c]).join(", ")}`,
+      cyfry: lista,
+    });
     kroki.push({ typ: "sprawdz", napis: WIDZISZ, wyswietlacz: wyswietlacz(cyfry), wrocDo: poczatek });
   };
   const funkcja = (klawisz: number, razy: number, wyswietlacz?: string, resetPoNie?: number) => {

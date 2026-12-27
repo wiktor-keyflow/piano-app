@@ -231,10 +231,9 @@ button.duzy { flex-direction: column; width: 300px; height: 240px; font-size: 32
 .led circle { fill: #ff3b30; stroke: none; }
 .miga .led { animation: miga 1s steps(1) infinite; }
 @keyframes miga { 50% { opacity: 0.08; } }
-.licznik { display: flex; gap: 16px; }
-.licznik b { display: grid; place-items: center; width: 52px; height: 52px; border: 3px solid #c3cdd6; border-radius: 50%; font-size: 26px; color: #7d8f9f; }
-.licznik .teraz { background: #2b7de0; border-color: #2b7de0; color: #fff; }
-.licznik .zrobiona { background: #c3cdd6; color: #fff; }
+.numer { display: flex; align-items: center; gap: 16px; }
+.numer b { display: grid; place-items: center; width: clamp(60px, 11vh, 88px); height: clamp(60px, 11vh, 88px); border: 4px solid #2b7de0; border-radius: 16px; background: #fff; font-size: clamp(40px, 7vh, 58px); line-height: 1; }
+.numer i { font-style: normal; font-size: 30px; color: #7d8f9f; }
 .razy { font-size: 36px; font-weight: 800; }
 .trzymaj-pasek { width: min(420px, 60%); height: 20px; flex: none; border-radius: 10px; background: #dbe3ea; overflow: hidden; }
 .trzymaj-pasek i { display: block; height: 100%; background: #2b7de0; animation: trzymaj 2.5s linear infinite; }

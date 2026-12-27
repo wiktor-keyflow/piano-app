@@ -4,6 +4,7 @@ PWA na tablet dla sześcioletniego dziecka. Pełna specyfikacja: `PROMPT.md` (pr
 
 ## Stan prac
 - Etapy 1-3 zrobione, 1 i 2 zatwierdzone. Etap 3 (ustawianie keyboardu, 5 kolęd, wybór piosenki, strefa rodzica, "Posłuchaj") czeka na sprawdzenie i "dalej". Następny: etap 4.
+- Czeka na rodzica: sprawdzenie etapu 3 na tablecie (głos, aktualizacja), zatwierdzenie kolęd i zgoda na uproszczenia (podniesione niskie dźwięki, Cicha noc), wygląd wyświetlacza po TEMPO 080.
 - Do etapu 4: generator (`src/kroki.ts`) umie już kroki dla "Gram z zespołem", ale tryb jest ukryty. Trzeba zapamiętywać rodzaj akordów na tablecie (`PamiecKeyboardu`) i sprawdzić na keyboardzie, jak wyświetlacz pokazuje tempo.
 - Czytanie na głos nie działało na tablecie w etapie 2; `src/mowa.ts` przerobione w etapie 3, wynik pokazuje "Sprawdź głos" w strefie rodzica.
 - Testy keyboardu 1-7 wpisane w `docs/pss-f30.md`. Wszystkie potwierdzone.

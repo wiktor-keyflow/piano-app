@@ -1,8 +1,10 @@
 // Service worker. Przy budowaniu dostaje na początku stałe WERSJA i PLIKI (patrz vite.config.ts).
-// Celowo nie ma tu skipWaiting: nowa wersja pobiera się w tle, a włącza dopiero,
-// gdy aplikacja zostanie zamknięta i uruchomiona ponownie. Nigdy w trakcie grania.
+// Nowa wersja pobiera się w tle, a widać ją od następnego uruchomienia. Nigdy w trakcie grania:
+// otwarta aplikacja ma już wszystko wczytane i nikt jej nie odświeża.
+// skipWaiting jest potrzebne, bo bez niego jedna zapomniana karta Chrome blokuje aktualizację na zawsze.
 
 self.addEventListener("install", (e) => {
+  self.skipWaiting();
   e.waitUntil(
     caches.open(WERSJA).then((c) => c.addAll(PLIKI.map((p) => new Request(p, { cache: "reload" })))),
   );
