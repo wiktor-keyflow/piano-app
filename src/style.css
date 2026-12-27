@@ -177,3 +177,10 @@ button.glowny:active { background: #3d5163; }
 .p-tempo { font-size: 38px; }
 .granie .p-dalej, .czeka .p-graj, .czeka .tempa { display: none; }
 .czeka .p-dalej { display: inline-flex; min-width: 240px; }
+
+/* Pytanie po geście "wstecz" */
+.pytanie { position: fixed; inset: 0; z-index: 10; display: grid; place-items: center; background: color-mix(in srgb, var(--tlo) 94%, transparent); }
+.pytanie > div { display: flex; flex-direction: column; align-items: center; gap: 32px; }
+.pytanie > div > svg { width: 120px; height: 120px; }
+.pytanie p { margin: 0; font-size: 44px; font-weight: 700; }
+.pytanie .p-gramy { min-width: 300px; }

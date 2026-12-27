@@ -218,6 +218,19 @@ export function pokazEkranGrania(cel: HTMLElement, piosenka: Piosenka, dzwiek: D
     requestAnimationFrame(klatka);
   };
   klatka();
+
+  return {
+    pauzuj: () => {
+      const gralo = wTrakcie();
+      silnik.pauza();
+      dzwiek.cisza();
+      return gralo;
+    },
+    wznow: () => {
+      dzwiek.obudz();
+      silnik.graj();
+    },
+  };
 }
 
 function zbudujKlawiature(cel: HTMLElement): HTMLElement[] {
