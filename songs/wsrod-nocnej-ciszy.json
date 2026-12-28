@@ -5,6 +5,7 @@
   "obrazek": "dzwonek",
   "poziom": 2,
   "kategoria": "koledy",
+  "grupa": "wsrod-nocnej-ciszy",
   "zrodlo": "melodia tradycyjna",
   "zrodlaNut": [
     "https://pl.wikipedia.org/w/index.php?oldid=81525004",

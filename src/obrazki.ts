@@ -1,6 +1,6 @@
 // Proste własne obrazki piosenek. W pliku piosenki wybiera się je polem "obrazek".
 
-const NAZWY = ["kot", "owieczka", "gwiazda", "dzwonek", "kolyska", "noc", "nuta"] as const;
+const NAZWY = ["kot", "owieczka", "gwiazda", "dzwonek", "kolyska", "noc", "stajenka", "aniol", "zlobek", "rekawiczka", "korona", "serduszko", "swieca", "kwiatek", "trabka", "nuta"] as const;
 export type Obrazek = (typeof NAZWY)[number];
 export const OBRAZKI: readonly string[] = NAZWY;
 
@@ -22,6 +22,24 @@ const RYSUNKI: Record<Obrazek, string> = {
     <path d="M30 44v24M44 44v28M58 44v28M70 44v24" stroke="#8a6340" stroke-width="3"/>`,
   noc: `<rect width="100" height="100" rx="14" fill="#33506f"/><path d="M62 16a28 28 0 1 0 20 44 24 24 0 0 1-20-44z" fill="#f6dc8c"/>
     <g fill="#fff"><circle cx="20" cy="22" r="3"/><circle cx="78" cy="26" r="3"/><circle cx="14" cy="60" r="2.500"/><circle cx="88" cy="80" r="2.500"/></g><path d="M0 92q26-16 52-4 26 10 48-2v0q0 14-14 14H14Q0 100 0 92z" fill="#fff"/>`,
+  stajenka: `<path d="M20 46v40h60V46" fill="#c99a6b"/><path d="M8 50 50 18l42 32" fill="none" stroke="#8a6340" stroke-width="9" stroke-linejoin="round"/><path d="M38 86V60h24v26z" fill="#6d4c30"/>
+    <path d="m50 0 3 8 8 1-6 5 2 8-7-4-7 4 2-8-6-5 8-1z" fill="#f0b93a"/>`,
+  aniol: `<path d="M46 48C20 24 4 40 10 58c5 14 22 14 36 4zM54 48c26-24 42-8 36 10-5 14-22 14-36 4z" fill="#dfe9f3" stroke="#a9b4be" stroke-width="2"/>
+    <path d="M50 42 28 92h44z" fill="#8fb8e0"/><circle cx="50" cy="34" r="13" fill="#f6d5b8"/><path d="M37 33q2-14 13-14t13 14q-6-7-13-7t-13 7z" fill="#b98a5e"/>
+    <ellipse cx="50" cy="12" rx="13" ry="4" fill="none" stroke="#f0b93a" stroke-width="4"/>`,
+  zlobek: `<path d="M14 90 40 46M86 90 60 46M86 90 34 46M14 90l52-44" stroke="#8a6340" stroke-width="6" stroke-linecap="round"/><path d="M10 42h80L76 66H24z" fill="#b98a5e"/>
+    <path d="M10 42q4-10 14-8 6-10 16-5 10-8 18 0 12-4 16 5 12-2 16 8z" fill="#f0cf6a"/><circle cx="50" cy="30" r="12" fill="#f6d5b8"/><path d="M45 30q2 3 4 0M52 30q2 3 4 0" stroke="#4b5660" stroke-width="2" fill="none"/>`,
+  rekawiczka: `<path d="M34 66 28 26q0-16 17-16t19 16l2 14 8-9q8-5 12 2 3 5-1 10L70 66z" fill="#7fae7a"/><path d="M30 66h44v20H30z" fill="#fff" stroke="#a9b4be" stroke-width="3"/>
+    <path d="m47 26 3 7 7 1-5 5 1 7-6-4-6 4 1-7-5-5 7-1z" fill="#fff"/>`,
+  korona: `<path d="M12 30 32 52 50 18l18 34 20-22-8 50H20z" fill="#f0b93a"/><path d="M19 80h62" stroke="#c98f1b" stroke-width="9" stroke-linecap="round"/>
+    <g fill="#c98f1b"><circle cx="12" cy="27" r="6"/><circle cx="50" cy="15" r="6"/><circle cx="88" cy="27" r="6"/></g><circle cx="50" cy="62" r="6" fill="#8fb8e0"/><circle cx="31" cy="65" r="4" fill="#fff"/><circle cx="69" cy="65" r="4" fill="#fff"/>`,
+  serduszko: `<path d="M50 88C14 62 8 46 10 34c3-20 30-24 40-4 10-20 37-16 40 4 2 12-4 28-40 54z" fill="#d9626a"/><path d="M24 38q2-10 11-11" stroke="#fff" stroke-width="6" stroke-linecap="round" fill="none" opacity=".7"/>`,
+  swieca: `<path d="M50 6q14 16 9 25-4 7-9 7t-9-7Q36 22 50 6z" fill="#f0b93a"/><path d="M50 18q6 8 4 13-1 4-4 4t-4-4q-2-5 4-13z" fill="#fff3c4"/><path d="M50 38v8" stroke="#4b5660" stroke-width="3"/>
+    <path d="M38 46h24v36H38z" fill="#fff" stroke="#a9b4be" stroke-width="3"/><path d="M20 82h60l-8 11H28z" fill="#c98f1b"/>`,
+  kwiatek: `<path d="M50 52v42M50 80q-20 2-24-14 20-2 24 14zM50 74q18 0 22-15-19-1-22 15z" fill="#6fa36a" stroke="#6fa36a" stroke-width="5"/>
+    <g fill="#f2a7bd"><circle cx="50" cy="16" r="12"/><circle cx="32" cy="29" r="12"/><circle cx="68" cy="29" r="12"/><circle cx="39" cy="48" r="12"/><circle cx="61" cy="48" r="12"/></g><circle cx="50" cy="34" r="11" fill="#f0b93a"/>`,
+  trabka: `<path d="M14 40h48L90 18v56L62 52H14z" fill="#f0b93a"/><path d="M90 16v60M10 38v16" stroke="#c98f1b" stroke-width="7" stroke-linecap="round"/><path d="M28 52v14q0 10 10 10h12q10 0 10-10V52" fill="none" stroke="#c98f1b" stroke-width="7"/>
+    <path d="M32 40V28M42 40V28M52 40V28" stroke="#c98f1b" stroke-width="6" stroke-linecap="round"/>`,
   nuta: `<path d="M38 72V22l40-8v48" fill="none" stroke="#4b5660" stroke-width="7"/><path d="M38 34l40-8" stroke="#4b5660" stroke-width="9"/>
     <ellipse cx="28" cy="74" rx="13" ry="10" fill="#4b5660"/><ellipse cx="68" cy="65" rx="13" ry="10" fill="#4b5660"/>`,
 };

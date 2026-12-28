@@ -3,10 +3,10 @@
 PWA na tablet dla sześcioletniego dziecka. Pełna specyfikacja: `PROMPT.md` (przed każdym etapem przeczytaj jego opis i opisy ekranów, których dotyczy). Fakty o keyboardzie: `docs/pss-f30.md`.
 
 ## Stan prac
-- Etapy 1-4 zrobione i sprawdzone z keyboardem. Następny: etap 5, po "dalej".
-- Podkład ma na razie tylko "Wlazł kotek"; kolędy z podkładem to paczka B (etap 5). Tempo w stylach 6/8 to ćwierćnuty, tak jak w plikach piosenek, więc Cicha noc nie wymaga przeliczania. Dziecko dobrze radzi sobie z graniem dwiema rękami.
+- Etapy 1-4 zrobione i sprawdzone z keyboardem. Etap 5 (paczka B, importer nut) zrobiony, czeka na odsłuch i zatwierdzenie przez rodzica. Etap 6 tylko na wyraźną prośbę; paczka C po świętach.
+- Wersje na dwie ręce z podkładem to osobne pliki (`*-dwie-rece`, `cicha-noc-z-zespolem`) z tym samym polem `grupa`; zatwierdzonych plików nie zmieniaj. Tempo w stylach 6/8 to ćwierćnuty, tak jak w plikach piosenek, więc Cicha noc nie wymaga przeliczania. Dziecko dobrze radzi sobie z graniem dwiema rękami.
 - Testy keyboardu 1-7 wpisane w `docs/pss-f30.md`. Wszystkie potwierdzone.
-- Kod: `src/main.ts` (przejścia między ekranami), `src/silnik.ts` (czas i skoki), `src/kroki.ts` (kroki ustawiania), `src/panel.ts` (rysunek keyboardu), `src/dane.ts` (pamięć tabletu), `src/walidator.ts`. `npm run check` uruchamia typy, testy, walidację i build.
+- Kod: `src/main.ts` (przejścia między ekranami), `src/silnik.ts` (czas i skoki), `src/kroki.ts` (kroki ustawiania), `src/panel.ts` (rysunek keyboardu), `src/dane.ts` (pamięć tabletu), `src/walidator.ts`, `scripts/import-nut.ts` (MIDI/MusicXML na szkic, opis w `docs/jak-dodac-piosenke.md`). `npm run check` uruchamia typy, testy, walidację i build.
 - `INSTRUKCJA.md` zostaje tylko na komputerze (jest w `.gitignore`). Commity podpisuj adresem noreply GitHuba ustawionym w tym repozytorium.
 - Numery klawiszy 1-37 obejmują czarne. W rozmowie z rodzicem podawaj też, który to biały klawisz od lewej, bo numery łatwo pomylić.
 - Po każdym etapie zaktualizuj tę sekcję.

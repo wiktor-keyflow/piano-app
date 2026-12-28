@@ -8,6 +8,7 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "validate-songs": "node scripts/validate-songs.ts",
+    "import-nut": "node scripts/import-nut.ts",
     "build": "vite build",
     "check": "npm run typecheck && npm run test && npm run validate-songs && npm run build"
   },
