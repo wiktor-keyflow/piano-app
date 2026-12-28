@@ -1,6 +1,6 @@
 // Proste własne obrazki piosenek. W pliku piosenki wybiera się je polem "obrazek".
 
-const NAZWY = ["kot", "owieczka", "gwiazda", "dzwonek", "kolyska", "noc", "stajenka", "aniol", "zlobek", "rekawiczka", "korona", "serduszko", "swieca", "kwiatek", "trabka", "nuta"] as const;
+const NAZWY = ["kot", "owieczka", "gwiazda", "dzwonek", "kolyska", "noc", "stajenka", "aniol", "zlobek", "rekawiczka", "korona", "serduszko", "swieca", "kwiatek", "trabka", "kurka", "chusteczka", "mis", "pociag", "slonce", "fortepian", "nuta"] as const;
 export type Obrazek = (typeof NAZWY)[number];
 export const OBRAZKI: readonly string[] = NAZWY;
 
@@ -40,6 +40,16 @@ const RYSUNKI: Record<Obrazek, string> = {
     <g fill="#f2a7bd"><circle cx="50" cy="16" r="12"/><circle cx="32" cy="29" r="12"/><circle cx="68" cy="29" r="12"/><circle cx="39" cy="48" r="12"/><circle cx="61" cy="48" r="12"/></g><circle cx="50" cy="34" r="11" fill="#f0b93a"/>`,
   trabka: `<path d="M14 40h48L90 18v56L62 52H14z" fill="#f0b93a"/><path d="M90 16v60M10 38v16" stroke="#c98f1b" stroke-width="7" stroke-linecap="round"/><path d="M28 52v14q0 10 10 10h12q10 0 10-10V52" fill="none" stroke="#c98f1b" stroke-width="7"/>
     <path d="M32 40V28M42 40V28M52 40V28" stroke="#c98f1b" stroke-width="6" stroke-linecap="round"/>`,
+  kurka: `<path d="M24 50q0 34 32 34 28 0 30-40-12 8-24 2Q50 18 34 24 24 28 24 50z" fill="#fff" stroke="#a9b4be" stroke-width="3"/><path d="M26 26q-6-12 4-12 2-8 8-3 8-3 6 10z" fill="#d9626a"/><path d="M24 38 10 43l14 5z" fill="#f0b93a"/><circle cx="34" cy="36" r="4" fill="#4b5660"/>
+    <path d="M46 84v12M62 83v13M40 96h10M56 96h10" stroke="#f0b93a" stroke-width="5" stroke-linecap="round"/><path d="M46 58q12 14 24 0" fill="none" stroke="#a9b4be" stroke-width="4" stroke-linecap="round"/>`,
+  chusteczka: `<path d="M50 6 94 50 50 94 6 50z" fill="#fff" stroke="#d9626a" stroke-width="5" stroke-linejoin="round"/><path d="M50 20 80 50 50 80 20 50z" fill="none" stroke="#8fb8e0" stroke-width="3" stroke-dasharray="5 5"/>
+    <g fill="#f2a7bd"><circle cx="50" cy="40" r="7"/><circle cx="60" cy="50" r="7"/><circle cx="50" cy="60" r="7"/><circle cx="40" cy="50" r="7"/></g><circle cx="50" cy="50" r="5" fill="#f0b93a"/>`,
+  mis: `<circle cx="22" cy="26" r="14" fill="#8a6340"/><circle cx="78" cy="26" r="14" fill="#8a6340"/><circle cx="50" cy="54" r="38" fill="#a87c52"/><ellipse cx="50" cy="68" rx="19" ry="15" fill="#f0dcc0"/><ellipse cx="50" cy="61" rx="7" ry="5" fill="#4b5660"/>
+    <path d="M50 66v6q-6 5-10 1M50 72q6 5 10 1M26 48q6 6 12 0M62 48q6 6 12 0" fill="none" stroke="#4b5660" stroke-width="4" stroke-linecap="round"/>`,
+  pociag: `<path d="M56 20h32v50H56z" fill="#d9626a"/><path d="M12 42h46v28H12z" fill="#6fa36a"/><path d="M20 42V24h12v18z" fill="#4b5660"/><path d="M50 16h44" stroke="#4b5660" stroke-width="7" stroke-linecap="round"/><path d="M65 29h15v15H65z" fill="#dfe9f3"/>
+    <path d="M4 72h90" stroke="#4b5660" stroke-width="6" stroke-linecap="round"/><g fill="#f0b93a" stroke="#4b5660" stroke-width="5"><circle cx="24" cy="80" r="9"/><circle cx="48" cy="80" r="9"/><circle cx="76" cy="78" r="12"/></g>`,
+  slonce: `<path d="M50 4v14M50 82v14M4 50h14M82 50h14M17 17l10 10M73 73l10 10M83 17 73 27M27 73 17 83" stroke="#f0b93a" stroke-width="7" stroke-linecap="round"/><circle cx="50" cy="50" r="25" fill="#f0b93a"/><path d="M39 47q3-4 6 0M55 47q3-4 6 0M39 57q11 11 22 0" fill="none" stroke="#8a6340" stroke-width="4" stroke-linecap="round"/>`,
+  fortepian: `<path d="M12 46Q12 12 40 12q22 0 24 18 2 12 24 14v14H12z" fill="#4b5660"/><path d="M12 58h76v14H12z" fill="#fff" stroke="#4b5660" stroke-width="4"/><path d="M27 58v8M39 58v8M51 58v8M63 58v8M75 58v8" stroke="#4b5660" stroke-width="6"/><path d="M20 74v20M80 74v20" stroke="#4b5660" stroke-width="7" stroke-linecap="round"/>`,
   nuta: `<path d="M38 72V22l40-8v48" fill="none" stroke="#4b5660" stroke-width="7"/><path d="M38 34l40-8" stroke="#4b5660" stroke-width="9"/>
     <ellipse cx="28" cy="74" rx="13" ry="10" fill="#4b5660"/><ellipse cx="68" cy="65" rx="13" ry="10" fill="#4b5660"/>`,
 };

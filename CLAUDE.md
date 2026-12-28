@@ -3,7 +3,7 @@
 PWA na tablet dla sześcioletniego dziecka. Pełna specyfikacja: `PROMPT.md` (przed każdym etapem przeczytaj jego opis i opisy ekranów, których dotyczy). Fakty o keyboardzie: `docs/pss-f30.md`.
 
 ## Stan prac
-- Etapy 1-4 zrobione i sprawdzone z keyboardem. Etap 5 (paczka B, importer nut) zrobiony, czeka na odsłuch i zatwierdzenie przez rodzica. Etap 6 tylko na wyraźną prośbę; paczka C po świętach.
+- Etapy 1-5 zrobione, kolędy z paczki B zatwierdzone przez rodzica. Paczka C (6 piosenek) dodana, czeka na odsłuch i zatwierdzenie. Etap 6 (mikrofon) rodzic pominął: nie proponuj go.
 - Wersje na dwie ręce z podkładem to osobne pliki (`*-dwie-rece`, `cicha-noc-z-zespolem`) z tym samym polem `grupa`; zatwierdzonych plików nie zmieniaj. Tempo w stylach 6/8 to ćwierćnuty, tak jak w plikach piosenek, więc Cicha noc nie wymaga przeliczania. Dziecko dobrze radzi sobie z graniem dwiema rękami.
 - Testy keyboardu 1-7 wpisane w `docs/pss-f30.md`. Wszystkie potwierdzone.
 - Kod: `src/main.ts` (przejścia między ekranami), `src/silnik.ts` (czas i skoki), `src/kroki.ts` (kroki ustawiania), `src/panel.ts` (rysunek keyboardu), `src/dane.ts` (pamięć tabletu), `src/walidator.ts`, `scripts/import-nut.ts` (MIDI/MusicXML na szkic, opis w `docs/jak-dodac-piosenke.md`). `npm run check` uruchamia typy, testy, walidację i build.
