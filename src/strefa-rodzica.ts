@@ -39,7 +39,7 @@ const USTAWIENIA: { klucz: keyof Dane["ustawienia"]; nazwa: string; opcje: Opcja
     nazwa: "Tempo na start",
     opcje: [
       { nazwa: "🐢 wolno", wartosc: 0.5 },
-      { nazwa: "🐱 średnio", wartosc: 0.75 },
+      { nazwa: `${IKONY.pies} średnio`, wartosc: 0.75 },
       { nazwa: "🐇 normalnie", wartosc: 1 },
     ],
   },

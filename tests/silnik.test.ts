@@ -192,6 +192,39 @@ describe("czekaj na mnie", () => {
   });
 });
 
+describe("samo dalej co kilka sekund", () => {
+  it("działa tylko w trybie Czekaj na mnie", () => {
+    s.ustawSamo(3);
+    expect(s.samoCo).toBe(0);
+    s.ustawCzekaj(true);
+    s.ustawSamo(3);
+    expect(s.samoCo).toBe(3);
+    s.ustawCzekaj(false);
+    expect(s.samoCo).toBe(0);
+  });
+
+  it("czas liczy się od wyboru, a każda zmiana nuty zaczyna go od nowa", () => {
+    czas = 10;
+    s.ustawCzekaj(true);
+    s.ustawSamo(5);
+    czas = 14.9;
+    expect(s.postepSamo).toBeLessThan(1);
+    s.dalej(); // ręczne "Dalej" tuż przed czasem nie może przeskoczyć dwóch nut
+    expect(s.postepSamo).toBeCloseTo(0);
+    czas = 19.9;
+    expect(s.postepSamo).toBe(1);
+  });
+
+  it("na końcu piosenki nic już nie przewija", () => {
+    s.ustawCzekaj(true);
+    s.ustawSamo(2);
+    for (let i = 0; i < 18; i++) s.dalej();
+    czas = 100;
+    expect(s.stan).toBe("koniec");
+    expect(s.postepSamo).toBe(0);
+  });
+});
+
 it("przed powtórką tej samej nuty klawisz gaśnie wcześniej, przed inną nie", () => {
   const [g, e1, e2] = s.zdarzenia.map((z) => z.nuty[0]!);
   expect(kiedyZgasic(g!, [e1!], 0.35)).toBe(1);

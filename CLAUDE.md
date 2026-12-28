@@ -3,10 +3,8 @@
 PWA na tablet dla sześcioletniego dziecka. Pełna specyfikacja: `PROMPT.md` (przed każdym etapem przeczytaj jego opis i opisy ekranów, których dotyczy). Fakty o keyboardzie: `docs/pss-f30.md`.
 
 ## Stan prac
-- Etapy 1-3 zrobione, 1 i 2 zatwierdzone. Etap 3 (ustawianie keyboardu, 5 kolęd, wybór piosenki, strefa rodzica, "Posłuchaj") czeka na sprawdzenie i "dalej". Następny: etap 4.
-- Czeka na rodzica: sprawdzenie etapu 3 na tablecie (głos, aktualizacja), zatwierdzenie kolęd i zgoda na uproszczenia (podniesione niskie dźwięki, Cicha noc), wygląd wyświetlacza po TEMPO 080.
-- Do etapu 4: generator (`src/kroki.ts`) umie już kroki dla "Gram z zespołem", ale tryb jest ukryty. Trzeba zapamiętywać rodzaj akordów na tablecie (`PamiecKeyboardu`) i sprawdzić na keyboardzie, jak wyświetlacz pokazuje tempo.
-- Czytanie na głos nie działało na tablecie w etapie 2; `src/mowa.ts` przerobione w etapie 3, wynik pokazuje "Sprawdź głos" w strefie rodzica.
+- Etapy 1-3 zrobione, 1 i 2 zatwierdzone. Etap 3 (ustawianie keyboardu, 5 kolęd, wybór piosenki, strefa rodzica, "Posłuchaj") sprawdzony na tablecie, kolędy z uproszczeniami zatwierdzone przez rodzica; czeka na "dalej". Następny: etap 4.
+- Do etapu 4: generator (`src/kroki.ts`) umie już kroki dla "Gram z zespołem", ale tryb jest ukryty. Trzeba zapamiętywać rodzaj akordów na tablecie (`PamiecKeyboardu`).
 - Testy keyboardu 1-7 wpisane w `docs/pss-f30.md`. Wszystkie potwierdzone.
 - Kod: `src/main.ts` (przejścia między ekranami), `src/silnik.ts` (czas i skoki), `src/kroki.ts` (kroki ustawiania), `src/panel.ts` (rysunek keyboardu), `src/dane.ts` (pamięć tabletu), `src/walidator.ts`. `npm run check` uruchamia typy, testy, walidację i build.
 - `INSTRUKCJA.md` zostaje tylko na komputerze (jest w `.gitignore`). Commity podpisuj adresem noreply GitHuba ustawionym w tym repozytorium.

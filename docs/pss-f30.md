@@ -30,7 +30,7 @@ Klawisz 37 = najwyższe C. Nazwy polskie: H = angielskie B, B = angielskie Bb.
 - Włączenie: naciśnij włącznik. Wyłączenie: przytrzymaj około 1 sekundy.
 - Brzmienie: VOICE, potem 3 cyfry (000-120). Np. 003 to 0, 0, 3.
 - Podkład: SONG/STYLE, potem 3 cyfry (style 101-214, piosenki 001-030).
-- Kropka na wyświetlaczu pokazuje, co widać: po pierwszej cyfrze numer piosenki/podkładu (`1.72`), po drugiej numer brzmienia (`04.0`).
+- Kropka na wyświetlaczu pokazuje, co widać: po pierwszej cyfrze numer piosenki/podkładu (`1.72`), po drugiej numer brzmienia (`04.0`). Tempo jest bez kropek (`080`, sprawdzone na keyboardzie).
 - START/STOP włącza i wyłącza podkład lub piosenkę.
 - TEMPO/TAP: pokazuje tempo; zmienia się je cyframi lub [+]/[-], gdy widać "tEP" albo wartość. Zakres 11-280.
 - MUTE przy podkładzie: zostaje sam rytm. PAUSE/AUTO FILL przy podkładzie: przejście perkusyjne.

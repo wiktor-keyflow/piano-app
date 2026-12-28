@@ -62,8 +62,8 @@ Budujesz aplikację na tablet dla sześcioletniej dziewczynki, która uczy się 
 - Po naciśnięciu Play odliczanie w takcie piosenki (3 albo 4), potem start.
 - Sterowanie, duże ikony: od początku, nuta w tył, Play/Pauza, nuta w przód. Przytrzymanie tył/przód przeskakuje całymi taktami. Dotknięcie paska postępu przenosi w dane miejsce.
 - Cofanie i przewijanie działa też na pauzie i od razu pokazuje właściwy klawisz.
-- Tempo: żółw 50%, kot 75%, królik 100%. W trybie "Gram z zespołem" tempo wybiera się PRZED ustawianiem keyboardu, bo musi być takie samo w keyboardzie i aplikacji.
-- Dodatkowy przełącznik "Czekaj na mnie": aplikacja stoi na nucie, aż dziecko dotknie dużego przycisku "Dalej". Każde dotknięcie to jedna nuta.
+- Tempo: żółw 50%, pies (cavalier tricolor) 75%, królik 100%. W trybie "Gram z zespołem" tempo wybiera się PRZED ustawianiem keyboardu, bo musi być takie samo w keyboardzie i aplikacji.
+- Dodatkowy przełącznik "Czekaj na mnie": aplikacja stoi na nucie, aż dziecko dotknie dużego przycisku "Dalej". Każde dotknięcie to jedna nuta. Obok są przyciski "2s", "3s", "5s", "7s": aplikacja sama przechodzi do następnej nuty co tyle sekund.
 - Dźwięk aplikacji w trakcie grania domyślnie wyłączony (gra keyboard), z możliwością włączenia.
 - "Gram z zespołem": podkład startuje przez Sync Start z pierwszym akordem lewej ręki. Aplikacja nie słyszy keyboardu, więc odlicza, a w chwili "teraz" dziecko naciska pierwszy klawisz. Daj dwa przyciski do drobnego przesunięcia ("aplikacja się spóźnia" / "aplikacja się spieszy"). Przy pauzie, cofnięciu i na końcu pokaż: "Naciśnij START/STOP", żeby podkład ucichł, i pomóż wystartować razem od nowa.
 

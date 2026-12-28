@@ -10,9 +10,11 @@ import { zapytaj } from "./wstecz.ts";
 
 const TEMPA = [
   { mnoznik: 0.5, obrazek: "🐢", opis: "Żółw, wolno" },
-  { mnoznik: 0.75, obrazek: "🐱", opis: "Kot, średnio" },
+  { mnoznik: 0.75, obrazek: IKONY.pies, opis: "Pies, średnio" },
   { mnoznik: 1, obrazek: "🐇", opis: "Królik, szybko" },
 ];
+/** "Czekaj na mnie": co ile sekund aplikacja sama pokazuje następną nutę. */
+const SAMO_CO = [2, 3, 5, 7];
 const ZAPAS_DZWIEKU = 0.12; // sekundy: tyle wcześniej planujemy dźwięki
 const PRZERWA_MS = 350; // na tyle gaśnie klawisz przed powtórką tej samej nuty
 const PRZYTRZYMANIE_MS = 500;
@@ -65,6 +67,9 @@ export function pokazEkranGrania(cel: HTMLElement, { piosenka, dzwiek, tryb, ust
         <div class="grupa tempa">
           ${TEMPA.map((t) => przycisk("p-tempo", t.opis, t.obrazek)).join("")}
         </div>
+        <div class="grupa samo">
+          ${SAMO_CO.map((s) => przycisk("p-samo", `Samo dalej co ${s} s`, `${s}s`)).join("")}
+        </div>
       </footer>
     </main>`;
   const el = (s: string) => cel.querySelector<HTMLElement>(s)!;
@@ -78,6 +83,7 @@ export function pokazEkranGrania(cel: HTMLElement, { piosenka, dzwiek, tryb, ust
   const pDzwiek = el(".p-dzwiek");
   const pCzekaj = cel.querySelector<HTMLElement>(".p-czekaj");
   const tempa = [...cel.querySelectorAll<HTMLElement>(".p-tempo")];
+  const samo = [...cel.querySelectorAll<HTMLElement>(".p-samo")];
 
   // --- Rysowanie ---
   let narysowanyStan = "";
@@ -90,7 +96,7 @@ export function pokazEkranGrania(cel: HTMLElement, { piosenka, dzwiek, tryb, ust
     const pozycja = silnik.pozycja;
 
     const gra = wTrakcie();
-    const opisStanu = `${gra}|${silnik.czekaj}|${silnik.mnoznik}|${dzwiek.wlaczony}`;
+    const opisStanu = `${gra}|${silnik.czekaj}|${silnik.samoCo}|${silnik.mnoznik}|${dzwiek.wlaczony}`;
     if (opisStanu !== narysowanyStan) {
       narysowanyStan = opisStanu;
       pGraj.innerHTML = gra ? IKONY.pauza : IKONY.graj;
@@ -100,6 +106,7 @@ export function pokazEkranGrania(cel: HTMLElement, { piosenka, dzwiek, tryb, ust
       pDzwiek.innerHTML = dzwiek.wlaczony ? IKONY.dzwiekWl : IKONY.dzwiekWyl;
       pDzwiek.ariaPressed = String(dzwiek.wlaczony);
       tempa.forEach((b, i) => (b.ariaPressed = String(TEMPA[i]!.mnoznik === silnik.mnoznik)));
+      samo.forEach((b, i) => (b.ariaPressed = String(SAMO_CO[i] === silnik.samoCo)));
     }
 
     if (stan === "koniec" && !zgloszonyKoniec && !slucha) zagrano();
@@ -135,7 +142,9 @@ export function pokazEkranGrania(cel: HTMLElement, { piosenka, dzwiek, tryb, ust
       ].join(" ");
       if (k.className !== klasa) k.className = klasa;
       if (nuta) {
-        k.style.setProperty("--ile", `${Math.min(100, ((pozycja - nuta.start) / (kiedyZgasic(nuta, nastepne, przerwa) - nuta.start)) * 100)}%`);
+        const swieza = nuta.start === silnik.zdarzenia[silnik.indeks]?.start;
+        const ile = silnik.samoCo > 0 && swieza ? silnik.postepSamo : (pozycja - nuta.start) / (kiedyZgasic(nuta, nastepne, przerwa) - nuta.start);
+        k.style.setProperty("--ile", `${Math.min(100, ile * 100)}%`);
         const kolko = k.firstElementChild!;
         if (kolko.textContent !== String(nuta.palec)) kolko.textContent = String(nuta.palec);
       }
@@ -185,15 +194,39 @@ export function pokazEkranGrania(cel: HTMLElement, { piosenka, dzwiek, tryb, ust
     });
   klik(".p-poczatek", () => silnik.odPoczatku());
   klik(".p-graj", () => (wTrakcie() ? silnik.pauza() : silnik.graj()));
-  klik(".p-dalej", () => {
-    if (silnik.stan === "koniec") return silnik.odPoczatku();
-    const zagrane = silnik.zdarzenia[silnik.indeks]?.nuty ?? [];
+  const zagrajNuty = (nuty: Nuta[]) => {
+    for (const n of nuty) dzwiek.nuta(n.klawisz, dzwiek.zegar(), silnik.sekundy(n.czas));
+  };
+  const biezaceNuty = () => silnik.zdarzenia[silnik.indeks]?.nuty ?? [];
+  function nastepnaNuta() {
+    const zagrane = biezaceNuty();
     const powtorka = silnik.nastepne.some((n) => zagrane.some((z) => z.klawisz === n.klawisz));
     silnik.dalej();
     if (powtorka) mrugajDo = performance.now() + PRZERWA_MS;
     planujDzwiek(); // najpierw ucisza poprzednią nutę
-    for (const n of zagrane) dzwiek.nuta(n.klawisz, dzwiek.zegar(), silnik.sekundy(n.czas));
+    return zagrane;
+  }
+  klik(".p-dalej", () => {
+    if (silnik.stan === "koniec") return silnik.odPoczatku();
+    zagrajNuty(nastepnaNuta());
   });
+  samo.forEach((b, i) =>
+    b.addEventListener("click", () => {
+      dzwiek.obudz();
+      // Drugie dotknięcie tego samego przycisku wyłącza przewijanie.
+      const co = silnik.samoCo === SAMO_CO[i] ? 0 : SAMO_CO[i]!;
+      if (co > 0 && silnik.stan === "koniec") silnik.odPoczatku();
+      const rusza = co > 0 && silnik.samoCo === 0;
+      silnik.ustawSamo(co);
+      if (rusza) zagrajNuty(biezaceNuty());
+    }),
+  );
+  /** Przy samym "Dalej" słychać nutę, która właśnie się zapaliła. */
+  function przewinSamo() {
+    if (silnik.postepSamo < 1) return;
+    nastepnaNuta();
+    if (silnik.stan !== "koniec") zagrajNuty(biezaceNuty());
+  }
   klik(".p-czekaj", () => silnik.ustawCzekaj(!silnik.czekaj));
   klik(".p-dzwiek", () => {
     dzwiek.wlaczony = !dzwiek.wlaczony;
@@ -233,6 +266,7 @@ export function pokazEkranGrania(cel: HTMLElement, { piosenka, dzwiek, tryb, ust
     () => {
       if (!document.hidden) return;
       silnik.pauza();
+      silnik.ustawSamo(0);
       dzwiek.cisza();
     },
     { signal },
@@ -243,7 +277,9 @@ export function pokazEkranGrania(cel: HTMLElement, { piosenka, dzwiek, tryb, ust
     if (zamknijPytanie) return;
     if (slucha || silnik.stan === "koniec") return wyjdz();
     const gralo = wTrakcie();
+    const samoCo = silnik.samoCo;
     silnik.pauza();
+    silnik.ustawSamo(0);
     zamknijPytanie = zapytaj(cel, {
       tekst: "Pauza. Gramy dalej?",
       czytaj: ustawienia.czytanie,
@@ -251,6 +287,7 @@ export function pokazEkranGrania(cel: HTMLElement, { piosenka, dzwiek, tryb, ust
         zamknijPytanie = undefined;
         dzwiek.obudz();
         if (gralo) silnik.graj();
+        silnik.ustawSamo(samoCo);
       },
       wyjdz,
     });
@@ -259,6 +296,7 @@ export function pokazEkranGrania(cel: HTMLElement, { piosenka, dzwiek, tryb, ust
 
   const klatka = () => {
     if (signal.aborted) return;
+    przewinSamo();
     planujDzwiek();
     rysuj();
     requestAnimationFrame(klatka);

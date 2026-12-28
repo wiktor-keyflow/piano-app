@@ -35,6 +35,9 @@ export class Silnik {
   private _stan: Stan = "pauza";
   private _mnoznik = 1;
   private _czekaj = false;
+  /** W trybie "Czekaj na mnie": co ile sekund samo "Dalej"; 0 = tylko przyciskiem. */
+  private _samoCo = 0;
+  private samoOd = 0;
   /** Miejsce w piosence; w stanie "gra" jest to miejsce w chwili kotwicaCzas. */
   private kotwicaPoz = 0;
   /** W stanie "odliczanie" jest to chwila, w której ruszy piosenka. */
@@ -84,6 +87,16 @@ export class Silnik {
   }
   get czekaj() {
     return this._czekaj;
+  }
+
+  get samoCo() {
+    return this._samoCo;
+  }
+
+  /** Jaka część czasu do samego "Dalej" już minęła (0-1). */
+  get postepSamo(): number {
+    if (this._samoCo === 0 || this.stan === "koniec") return 0;
+    return Math.min(1, (this.zegar() - this.samoOd) / this._samoCo + EPS);
   }
 
   get pozycja(): number {
@@ -160,8 +173,15 @@ export class Silnik {
     else this.zakoncz();
   }
 
+  /** Czas liczy się od nowa przy każdej zmianie nuty, także ręcznej. */
+  ustawSamo(sekundy: number) {
+    this._samoCo = this._czekaj ? sekundy : 0;
+    this.samoOd = this.zegar();
+  }
+
   ustawCzekaj(wlacz: boolean) {
     this.pauza();
+    this._samoCo = 0;
     this._czekaj = wlacz;
     if (this._stan !== "koniec") this.kotwicaPoz = this.poczatekNuty();
     this.wersja++;
@@ -220,6 +240,7 @@ export class Silnik {
     const stan = this.stan;
     this.kotwicaPoz = miejsce;
     this.kotwicaCzas = this.zegar();
+    this.samoOd = this.zegar();
     this.wersja++;
     if (stan === "odliczanie") this.zacznijOdliczanie();
     else if (stan === "koniec") this._stan = "pauza";

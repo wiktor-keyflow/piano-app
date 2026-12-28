@@ -3,7 +3,7 @@ import noc from "../songs/cicha-noc.json";
 import { DOMYSLNE, eksport, ocen, status, wczytaj, zapisz } from "../src/dane.ts";
 import type { Piosenka } from "../src/piosenka.ts";
 
-const piosenka = () => structuredClone(noc) as Piosenka;
+const piosenka = () => ({ ...structuredClone(noc), status: "do-sprawdzenia" }) as Piosenka;
 const nowe = () => structuredClone(DOMYSLNE);
 
 it("nowa piosenka czeka na sprawdzenie, zatwierdza ją rodzic", () => {

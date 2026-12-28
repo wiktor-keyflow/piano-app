@@ -176,7 +176,10 @@ button.glowny {
 button.glowny:active { background: #3d5163; }
 .glowny svg { width: 52px; height: 52px; }
 .p-tempo { font-size: 38px; }
-.granie .p-dalej, .czeka .p-graj, .czeka .tempa { display: none; }
+.p-tempo svg { width: 54px; height: 54px; }
+.p-samo { font-size: 26px; padding: 0 8px; }
+.granie .p-dalej, .granie .samo, .czeka .p-graj, .czeka .tempa { display: none; }
+.czeka .samo { display: flex; }
 .czeka .p-dalej { display: inline-flex; min-width: 240px; }
 
 /* Pytanie przy wychodzeniu z piosenki */
