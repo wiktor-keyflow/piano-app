@@ -107,7 +107,7 @@ function obraz(krok: Krok): string {
       return `${rysujPanel({ przycisk: krok.przycisk })}${dlugo}${razy(krok.razy)}`;
     }
     case "wpisz":
-      return `<div class="numer" aria-hidden="true">${krok.cyfry.map((c) => `<b>${c}</b>`).join("<i>➜</i>")}</div>${rysujPanel({ cyfry: krok.cyfry })}`;
+      return `<div class="numer" aria-hidden="true">${[krok.najpierw?.podpis ?? [], krok.cyfry].flat().map((c) => `<b>${c}</b>`).join("<i>➜</i>")}</div>${rysujPanel({ przycisk: krok.najpierw?.przycisk, cyfry: krok.cyfry })}`;
     case "trzymaj":
       return rysujPanel({ klawisz: krok.klawisz }) + razy(krok.razy);
     case "sprawdz":

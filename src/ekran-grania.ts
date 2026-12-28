@@ -288,7 +288,8 @@ export function pokazEkranGrania(cel: HTMLElement, { piosenka, dzwiek, tryb, zes
   /** Otwarte okno (pytanie albo krok); naraz może być tylko jedno. */
   let okno: (() => void) | undefined;
   let zespolGra = false;
-  let syncGotowy = zespol?.syncGotowy ?? false;
+  /** Czy Sync Start czeka na pierwszy klawisz. Po "Już mam ustawione" tego nie wiemy, więc pytamy. */
+  let sync: "gotowy" | "wylaczony" | "nie wiadomo" = zespol?.syncGotowy ? "gotowy" : "nie wiadomo";
   let dotyka = false;
   document.addEventListener("pointerdown", () => (dotyka = true), { signal, capture: true });
   for (const z of ["pointerup", "pointercancel"]) document.addEventListener(z, () => (dotyka = false), { signal, capture: true });
@@ -306,20 +307,26 @@ export function pokazEkranGrania(cel: HTMLElement, { piosenka, dzwiek, tryb, zes
     if (!zespolGra) return potem();
     krok(krokStop(silnik.stan === "koniec"), () => {
       zespolGra = false;
-      syncGotowy = false;
+      sync = "wylaczony"; // START/STOP wyłącza też Sync Start
       potem();
     });
   }
   function ruszaj() {
     dzwiek.obudz();
     if (!zespol) return silnik.graj();
-    if (!syncGotowy) {
+    if (sync !== "gotowy") {
       const { wlacz, czyMiga } = krokiSyncStart(piosenka.keyboard.podklad!.styl);
-      const gotowe = () => {
-        syncGotowy = true;
-        ruszaj();
-      };
-      return krok(czyMiga, gotowe, () => krok(wlacz, ruszaj));
+      const zapytaj = () =>
+        krok(
+          czyMiga,
+          () => {
+            sync = "gotowy";
+            ruszaj();
+          },
+          wlaczSync,
+        );
+      const wlaczSync = () => krok(wlacz, zapytaj);
+      return sync === "wylaczony" ? wlaczSync() : zapytaj();
     }
     silnik.doStartuZespolu();
     silnik.graj();

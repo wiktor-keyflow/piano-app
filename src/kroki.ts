@@ -20,7 +20,7 @@ export type Przycisk =
 export type Krok =
   | { typ: "nacisnij"; napis: string; przycisk: Przycisk; dlugo?: boolean; razy?: number }
   /** Cały numer na jednym ekranie. "czytaj": wersja dla głosu, żeby nie przeczytał 040 jako czterdzieści. */
-  | { typ: "wpisz"; napis: string; czytaj: string; cyfry: number[] }
+  | { typ: "wpisz"; napis: string; czytaj: string; cyfry: number[]; najpierw?: { przycisk: Przycisk; podpis: string } }
   /** Przytrzymaj FUNCTION i naciśnij klawisz. "tylkoPoNie": krok pojawia się dopiero, gdy dziecko odpowie "Nie". */
   | { typ: "trzymaj"; napis: string; klawisz: number; razy: number; tylkoPoNie?: boolean }
   | { typ: "sprawdz"; napis: string; wyswietlacz: string; miga?: boolean; wrocDo: number }
@@ -33,6 +33,7 @@ export interface PamiecKeyboardu {
 
 const WZGLEDNE = { transpozycja: 0, oktawa: 0, glosnosc: 12, tonacja: "SP0", brzmienie: 1 };
 const SLOWNIE = ["zero", "jeden", "dwa", "trzy", "cztery", "pięć", "sześć", "siedem", "osiem", "dziewięć"];
+const slownie = (cyfry: number[]) => cyfry.map((c) => SLOWNIE[c]).join(", ");
 const WIDZISZ = "Widzisz takie cyferki?";
 const TRZYMAJ = "Trzymaj ten i naciśnij ten";
 
@@ -58,7 +59,7 @@ export function krokiUstawiania(
     kroki.push({
       typ: "wpisz",
       napis: `Wpisz ${lista.join(" ")}`,
-      czytaj: `Wpisz: ${lista.map((c) => SLOWNIE[c]).join(", ")}`,
+      czytaj: `Wpisz: ${slownie(lista)}`,
       cyfry: lista,
     });
     kroki.push({ typ: "sprawdz", napis: WIDZISZ, wyswietlacz: wyswietlacz(cyfry), wrocDo: poczatek });
@@ -75,7 +76,16 @@ export function krokiUstawiania(
   if (k.brzmienie !== WZGLEDNE.brzmienie) numer("voice", k.brzmienie, (c) => `${c.slice(0, 2)}.${c[2]}`);
   // Bez podkładu i metronomu tempo keyboardu niczego nie zmienia.
   if (podklad || k.metronom) {
-    numer("tempo", tempoKeyboardu(p, mnoznik), (c) => c);
+    // Keyboard czeka na cyfry tempa tylko chwilę, więc przycisk i liczba są na jednym ekranie.
+    // Nie ma też pytania o wyświetlacz: tempo zaraz znika i wraca numer podkładu.
+    const cyfry = [...String(tempoKeyboardu(p, mnoznik)).padStart(3, "0")].map(Number);
+    kroki.push({
+      typ: "wpisz",
+      napis: `Naciśnij TEMPO i szybko wpisz ${cyfry.join(" ")}`,
+      czytaj: `Naciśnij tempo i szybko wpisz: ${slownie(cyfry)}`,
+      cyfry,
+      najpierw: { przycisk: "tempo", podpis: "TEMPO" },
+    });
   }
 
   if (k.oktawa !== WZGLEDNE.oktawa)
@@ -106,7 +116,7 @@ export function krokiUstawiania(
   return kroki;
 }
 
-/** Ponowne przygotowanie Sync Start. Funkcja jest przełącznikiem, więc najpierw pytamy, czy już miga. */
+/** Ponowne przygotowanie Sync Start. START/STOP go wyłącza (sprawdzone na keyboardzie). */
 export function krokiSyncStart(numerStylu: number) {
   const styl = String(numerStylu);
   return {

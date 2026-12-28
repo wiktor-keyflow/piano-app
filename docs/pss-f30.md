@@ -30,9 +30,9 @@ Klawisz 37 = najwyższe C. Nazwy polskie: H = angielskie B, B = angielskie Bb.
 - Włączenie: naciśnij włącznik. Wyłączenie: przytrzymaj około 1 sekundy.
 - Brzmienie: VOICE, potem 3 cyfry (000-120). Np. 003 to 0, 0, 3.
 - Podkład: SONG/STYLE, potem 3 cyfry (style 101-214, piosenki 001-030).
-- Kropka na wyświetlaczu pokazuje, co widać: po pierwszej cyfrze numer piosenki/podkładu (`1.72`), po drugiej numer brzmienia (`04.0`). Tempo jest bez kropek (`080`, sprawdzone na keyboardzie).
-- START/STOP włącza i wyłącza podkład lub piosenkę.
-- TEMPO/TAP: pokazuje tempo; zmienia się je cyframi lub [+]/[-], gdy widać "tEP" albo wartość. Zakres 11-280.
+- Kropka na wyświetlaczu pokazuje, co widać: po pierwszej cyfrze numer piosenki/podkładu (`1.72`), po drugiej numer brzmienia (`04.0`). Tempo jest bez kropek (`080`) i widać je tylko przez chwilę, potem wraca numer podkładu (sprawdzone na keyboardzie).
+- START/STOP włącza i wyłącza podkład lub piosenkę. Zatrzymanie wyłącza też Sync Start: numer przestaje migać (sprawdzone).
+- TEMPO/TAP: pokazuje tempo; zmienia się je cyframi lub [+]/[-], gdy widać "tEP" albo wartość. Zakres 11-280. Cyfry trzeba wpisać szybko po naciśnięciu przycisku (sprawdzone). W stylach 6/8 liczba oznacza ćwierćnuty na minutę: styl 117 przy 060 daje około 7 mocnych uderzeń w 10 sekund (sprawdzone), czyli 40 na minutę.
 - MUTE przy podkładzie: zostaje sam rytm. PAUSE/AUTO FILL przy podkładzie: przejście perkusyjne.
 - OCTAVE przesuwa dźwięk o oktawę (zakres -1..+1).
 - PIANO/DRUM KIT przełącza fortepian 001 i perkusję 090.

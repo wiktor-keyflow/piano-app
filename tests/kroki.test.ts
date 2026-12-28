@@ -16,7 +16,7 @@ const skrot = (k: Krok): string =>
   k.typ === "nacisnij"
     ? k.przycisk + (k.dlugo ? "(długo)" : "") + (k.razy && k.razy > 1 ? `x${k.razy}` : "")
     : k.typ === "wpisz"
-      ? `wpisz${k.cyfry.join("")}`
+      ? `${k.najpierw ? `${k.najpierw.przycisk}+` : ""}wpisz${k.cyfry.join("")}`
     : k.typ === "trzymaj"
       ? `F+${k.klawisz}${k.razy > 1 ? `x${k.razy}` : ""}${k.tylkoPoNie ? "?" : ""}`
       : k.typ === "sprawdz"
@@ -49,7 +49,7 @@ describe("kroki w trybie Uczę się", () => {
     expect(kroki(piosenka({ sustain: true }))).toBe(`${START} F+1 [Son] ręce`);
   });
   it("metronom potrzebuje też tempa", () => {
-    expect(kroki(piosenka({ metronom: true }), "ucze", 0.5)).toBe(`${START} tempo wpisz045 [045] F+9 ręce`);
+    expect(kroki(piosenka({ metronom: true }), "ucze", 0.5)).toBe(`${START} tempo+wpisz045 F+9 ręce`);
   });
 });
 
@@ -61,7 +61,7 @@ describe("kroki w trybie Gram z zespołem", () => {
         START,
         "songStyle wpisz172 [1.72]",
         "voice wpisz040 [04.0]",
-        "tempo wpisz068 [068]",
+        "tempo+wpisz068",
         "F+21? F+20 [FL1]",
         "F+13x2",
         "F+17 [1.72 miga]",
@@ -85,7 +85,14 @@ describe("kroki w trybie Gram z zespołem", () => {
 
 it("Wlazł kotek z zespołem: cała droga", () => {
   const k = krokiUstawiania(kotek as Piosenka, "zespol", 0.5, ["prawa", "lewa"]).map(skrot).join(" ");
-  expect(k).toBe(`${START} songStyle wpisz172 [1.72] tempo wpisz045 [045] F+13x2 F+17 [1.72 miga] ręce`);
+  expect(k).toBe(`${START} songStyle wpisz172 [1.72] tempo+wpisz045 F+13x2 F+17 [1.72 miga] ręce`);
+});
+
+it("tempo: przycisk i cyfry na jednym ekranie, bez pytania o wyświetlacz", () => {
+  const k = krokiUstawiania(kotek as Piosenka, "zespol", 0.5, ["prawa", "lewa"]);
+  const i = k.findIndex((x) => x.typ === "wpisz" && x.najpierw);
+  expect(k[i]).toMatchObject({ napis: "Naciśnij TEMPO i szybko wpisz 0 4 5", czytaj: "Naciśnij tempo i szybko wpisz: zero, cztery, pięć" });
+  expect(k[i + 1]!.typ).toBe("trzymaj");
 });
 
 it("zatrzymanie zespołu i ponowny Sync Start", () => {
