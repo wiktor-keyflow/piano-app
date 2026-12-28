@@ -4,22 +4,28 @@ import { instrukcja, klik, podlaczCzytanie, przycisk } from "./html.ts";
 import { IKONY } from "./ikony.ts";
 import { nazwaW } from "./klawisze.ts";
 import { zbudujKlawiature } from "./klawiatura.ts";
+import { zamilknij } from "./mowa.ts";
 import { nastepnyKrok, poprzedniKrok, type Krok } from "./kroki.ts";
 import { rysujPanel, rysujWyswietlacz } from "./panel.ts";
 
 interface Ustawianie {
   kroki: Krok[];
   ustawienia: Ustawienia;
-  gotowe: () => void;
+  /** "pominiete": dziecko wybrało "Już mam ustawione". */
+  gotowe: (pominiete: boolean) => void;
+  /** Dziecko potwierdziło, że widzi dany napis na wyświetlaczu. */
+  potwierdzono?: (wyswietlacz: string) => void;
   wyjdz: () => void;
 }
 
-export function pokazUstawianie(cel: HTMLElement, { kroki, ustawienia, gotowe, wyjdz }: Ustawianie) {
+export function pokazUstawianie(cel: HTMLElement, { kroki, ustawienia, gotowe, potwierdzono, wyjdz }: Ustawianie) {
   let i = 0;
 
   const dalej = () => {
+    const krok = kroki[i]!;
+    if (krok.typ === "sprawdz") potwierdzono?.(krok.wyswietlacz);
     i = nastepnyKrok(kroki, i);
-    if (i >= kroki.length) gotowe();
+    if (i >= kroki.length) gotowe(false);
     else rysuj();
   };
   const wroc = () => {
@@ -57,7 +63,7 @@ export function pokazUstawianie(cel: HTMLElement, { kroki, ustawienia, gotowe, w
         });
     }
     podlaczCzytanie(cel, krok.typ === "wpisz" ? krok.czytaj : krok.napis, ustawienia.czytanie);
-    klik(cel, ".p-pomin", gotowe);
+    klik(cel, ".p-pomin", () => gotowe(true));
     klik(cel, ".p-wroc", wroc);
     klik(cel, ".p-dalej-krok", dalej);
     klik(cel, ".p-nie", () => {
@@ -68,6 +74,29 @@ export function pokazUstawianie(cel: HTMLElement, { kroki, ustawienia, gotowe, w
   }
   rysuj();
   return { wstecz: wroc };
+}
+
+/** Pojedynczy krok pokazany nad ekranem grania. Zwraca funkcję, która go zamyka. */
+export function pokazKrok(cel: HTMLElement, krok: Krok, czytaj: boolean, tak: () => void, nie?: () => void): () => void {
+  const okno = document.createElement("div");
+  okno.className = "okno-kroku";
+  okno.innerHTML = `<div class="ustawianie">
+      <header>${instrukcja(krok.napis)}</header>
+      <div class="srodek">${obraz(krok)}</div>
+      <footer><span></span><div class="grupa">
+        ${nie ? przycisk("p-nie", "Nie", `${IKONY.nie}<span>Nie</span>`) : ""}
+        ${przycisk("p-tak glowny", nie ? "Tak" : "Zrobione", `${IKONY.tak}<span>${nie ? "Tak" : "Zrobione"}</span>`)}
+      </div></footer>
+    </div>`;
+  cel.append(okno);
+  podlaczCzytanie(okno, krok.napis, czytaj);
+  const zamknij = () => {
+    zamilknij();
+    okno.remove();
+  };
+  klik(okno, ".p-tak", () => (zamknij(), tak()));
+  klik(okno, ".p-nie", () => (zamknij(), nie?.()));
+  return zamknij;
 }
 
 function obraz(krok: Krok): string {

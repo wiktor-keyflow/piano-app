@@ -1,22 +1,23 @@
 import type { Dzwiek } from "./dzwiek.ts";
 import type { Ustawienia } from "./dane.ts";
+import { pokazKrok } from "./ekran-ustawiania.ts";
 import { esc, przycisk } from "./html.ts";
 import { IKONY } from "./ikony.ts";
 import { zbudujKlawiature } from "./klawiatura.ts";
 import { czyCzarny, nazwaW, type SystemNazw } from "./klawisze.ts";
+import { krokiSyncStart, krokStop } from "./kroki.ts";
 import { receDoNauki, type Piosenka } from "./piosenka.ts";
 import { czyPowtorka, kiedyZgasic, Silnik, type Nuta } from "./silnik.ts";
+import { TEMPA, tempoKeyboardu } from "./tempa.ts";
 import { zapytaj } from "./wstecz.ts";
 
-const TEMPA = [
-  { mnoznik: 0.5, obrazek: "🐢", opis: "Żółw, wolno" },
-  { mnoznik: 0.75, obrazek: IKONY.pies, opis: "Pies, średnio" },
-  { mnoznik: 1, obrazek: "🐇", opis: "Królik, szybko" },
-];
 /** "Czekaj na mnie": co ile sekund aplikacja sama pokazuje następną nutę. */
 const SAMO_CO = [2, 3, 5, 7];
 const ZAPAS_DZWIEKU = 0.12; // sekundy: tyle wcześniej planujemy dźwięki
 const PRZERWA_MS = 350; // na tyle gaśnie klawisz przed powtórką tej samej nuty
+/** O tyle sekund przesuwają przyciski "Tablet się spóźnia / spieszy". */
+const PRZESUNIECIE = 0.1;
+const TERAZ_MS = 700; // jak długo widać "Teraz!" przy wspólnym starcie
 const PRZYTRZYMANIE_MS = 500;
 const POWTARZANIE_MS = 600;
 
@@ -24,17 +25,20 @@ interface Granie {
   piosenka: Piosenka;
   dzwiek: Dzwiek;
   /** "posluchaj": aplikacja sama gra melodię, dziecko tylko patrzy. */
-  tryb: "ucze" | "posluchaj";
+  tryb: "ucze" | "zespol" | "posluchaj";
+  /** Tylko z zespołem: tempo wpisane w keyboardzie i to, czy Sync Start na pewno czeka. */
+  zespol?: { mnoznik: number; syncGotowy: boolean };
   ustawienia: Ustawienia;
   /** Piosenka doszła do końca w trybie nauki. */
   zagrano: () => void;
   wyjdz: () => void;
 }
 
-export function pokazEkranGrania(cel: HTMLElement, { piosenka, dzwiek, tryb, ustawienia, zagrano, wyjdz }: Granie) {
-  const silnik = new Silnik(piosenka, receDoNauki(piosenka), dzwiek.zegar);
+export function pokazEkranGrania(cel: HTMLElement, { piosenka, dzwiek, tryb, zespol, ustawienia, zagrano, wyjdz }: Granie) {
+  const silnik = new Silnik(piosenka, zespol ? ["prawa", "lewa"] : receDoNauki(piosenka), dzwiek.zegar);
   const slucha = tryb === "posluchaj";
-  silnik.ustawTempo(slucha ? 1 : ustawienia.tempo);
+  // Z zespołem aplikacja idzie dokładnie tak, jak liczba wpisana w keyboardzie (67,5 to tam 68).
+  silnik.ustawTempo(zespol ? tempoKeyboardu(piosenka, zespol.mnoznik) / piosenka.tempo : slucha ? 1 : ustawienia.tempo);
   dzwiek.wlaczony = slucha || ustawienia.dzwiek;
   // Keyboard po zmianie oktawy lub transpozycji brzmi inaczej niż klawisz: aplikacja ma brzmieć tak samo.
   dzwiek.przesuniecie = piosenka.keyboard.oktawa * 12 + piosenka.keyboard.transpozycja;
@@ -47,7 +51,7 @@ export function pokazEkranGrania(cel: HTMLElement, { piosenka, dzwiek, tryb, ust
       <header>
         ${przycisk("p-dom", "Wyjdź", IKONY.dom)}
         <h1>${esc(piosenka.tytul)}</h1>
-        ${slucha ? "" : przycisk("p-czekaj", "Czekaj na mnie", `${IKONY.czekaj}<span>Czekaj na mnie</span>`)}
+        ${tryb !== "ucze" ? "" : przycisk("p-czekaj", "Czekaj na mnie", `${IKONY.czekaj}<span>Czekaj na mnie</span>`)}
         ${przycisk("p-dzwiek", "Dźwięk", IKONY.dzwiekWyl)}
       </header>
       <section class="gora">
@@ -64,9 +68,11 @@ export function pokazEkranGrania(cel: HTMLElement, { piosenka, dzwiek, tryb, ust
           ${przycisk("p-dalej glowny", "Dalej", `${IKONY.dalej}<span>Dalej</span>`)}
           ${przycisk("p-przod", "Nuta w przód", IKONY.przod)}
         </div>
-        <div class="grupa tempa">
-          ${TEMPA.map((t) => przycisk("p-tempo", t.opis, t.obrazek)).join("")}
-        </div>
+        ${
+          zespol
+            ? `<div class="grupa zgraj">${przycisk("p-spoznia", "Tablet się spóźnia", "<span>Tablet się<br>spóźnia</span>")}${przycisk("p-spieszy", "Tablet się spieszy", "<span>Tablet się<br>spieszy</span>")}</div>`
+            : `<div class="grupa tempa">${TEMPA.map((t) => przycisk("p-tempo", t.opis, t.obrazek)).join("")}</div>`
+        }
         <div class="grupa samo">
           ${SAMO_CO.map((s) => przycisk("p-samo", `Samo dalej co ${s} s`, `${s}s`)).join("")}
         </div>
@@ -90,6 +96,7 @@ export function pokazEkranGrania(cel: HTMLElement, { piosenka, dzwiek, tryb, ust
   let narysowanaNuta = -1;
   let mrugajDo = 0;
   let zgloszonyKoniec = false;
+  let terazDo = 0;
 
   function rysuj() {
     const stan = silnik.stan;
@@ -112,7 +119,7 @@ export function pokazEkranGrania(cel: HTMLElement, { piosenka, dzwiek, tryb, ust
     if (stan === "koniec" && !zgloszonyKoniec && !slucha) zagrano();
     zgloszonyKoniec = stan === "koniec";
 
-    const tekst = stan === "odliczanie" ? String(silnik.odliczanie) : stan === "koniec" && !slucha ? "Brawo!" : "";
+    const tekst = stan === "odliczanie" ? String(silnik.odliczanie) : performance.now() < terazDo && stan === "gra" ? "Teraz!" : stan === "koniec" && !slucha ? "Brawo!" : "";
     if (napis.textContent !== tekst) {
       napis.textContent = tekst;
       napis.hidden = tekst === "";
@@ -192,8 +199,12 @@ export function pokazEkranGrania(cel: HTMLElement, { piosenka, dzwiek, tryb, ust
       dzwiek.obudz();
       akcja();
     });
-  klik(".p-poczatek", () => silnik.odPoczatku());
-  klik(".p-graj", () => (wTrakcie() ? silnik.pauza() : silnik.graj()));
+  // Zespół nie umie przeskoczyć z nami, więc każdy skok najpierw zatrzymuje piosenkę.
+  const przerwij = () => zespol && silnik.pauza();
+  klik(".p-poczatek", () => (przerwij(), silnik.odPoczatku()));
+  klik(".p-graj", () => (wTrakcie() ? silnik.pauza() : ruszaj()));
+  klik(".p-spoznia", () => silnik.przesun(PRZESUNIECIE));
+  klik(".p-spieszy", () => silnik.przesun(-PRZESUNIECIE));
   const zagrajNuty = (nuty: Nuta[]) => {
     for (const n of nuty) dzwiek.nuta(n.klawisz, dzwiek.zegar(), silnik.sekundy(n.czas));
   };
@@ -235,16 +246,16 @@ export function pokazEkranGrania(cel: HTMLElement, { piosenka, dzwiek, tryb, ust
   tempa.forEach((b, i) => b.addEventListener("click", () => silnik.ustawTempo(TEMPA[i]!.mnoznik)));
 
   zPrzytrzymaniem(el(".p-tyl"), {
-    nuta: () => silnik.nutaWTyl(),
+    nuta: () => (przerwij(), silnik.nutaWTyl()),
     takt: () => silnik.taktWTyl(),
     silnik,
-    wTrakcie,
+    wTrakcie: () => !zespol && wTrakcie(),
   });
   zPrzytrzymaniem(el(".p-przod"), {
-    nuta: () => silnik.nutaWPrzod(),
+    nuta: () => (przerwij(), silnik.nutaWPrzod()),
     takt: () => silnik.taktWPrzod(),
     silnik,
-    wTrakcie,
+    wTrakcie: () => !zespol && wTrakcie(),
   });
 
   const postep = el(".postep");
@@ -255,6 +266,7 @@ export function pokazEkranGrania(cel: HTMLElement, { piosenka, dzwiek, tryb, ust
   };
   postep.addEventListener("pointerdown", (e) => {
     postep.setPointerCapture(e.pointerId);
+    przerwij();
     przesun(e);
   });
   postep.addEventListener("pointermove", (e) => {
@@ -272,24 +284,77 @@ export function pokazEkranGrania(cel: HTMLElement, { piosenka, dzwiek, tryb, ust
     { signal },
   );
 
-  let zamknijPytanie: (() => void) | undefined;
+  // --- Zespół: aplikacja nie słyszy keyboardu, więc prowadzi dziecko przez zatrzymanie i wspólny start ---
+  /** Otwarte okno (pytanie albo krok); naraz może być tylko jedno. */
+  let okno: (() => void) | undefined;
+  let zespolGra = false;
+  let syncGotowy = zespol?.syncGotowy ?? false;
+  let dotyka = false;
+  document.addEventListener("pointerdown", () => (dotyka = true), { signal, capture: true });
+  for (const z of ["pointerup", "pointercancel"]) document.addEventListener(z, () => (dotyka = false), { signal, capture: true });
+
+  const krok = (k: Parameters<typeof pokazKrok>[1], tak: () => void, nie?: () => void) => {
+    okno = pokazKrok(
+      cel,
+      k,
+      ustawienia.czytanie,
+      () => ((okno = undefined), tak()),
+      nie && (() => ((okno = undefined), nie())),
+    );
+  };
+  function uciszZespol(potem: () => void) {
+    if (!zespolGra) return potem();
+    krok(krokStop(silnik.stan === "koniec"), () => {
+      zespolGra = false;
+      syncGotowy = false;
+      potem();
+    });
+  }
+  function ruszaj() {
+    dzwiek.obudz();
+    if (!zespol) return silnik.graj();
+    if (!syncGotowy) {
+      const { wlacz, czyMiga } = krokiSyncStart(piosenka.keyboard.podklad!.styl);
+      const gotowe = () => {
+        syncGotowy = true;
+        ruszaj();
+      };
+      return krok(czyMiga, gotowe, () => krok(wlacz, ruszaj));
+    }
+    silnik.doStartuZespolu();
+    silnik.graj();
+  }
+  function pilnujZespolu() {
+    if (!zespol) return;
+    const stan = silnik.stan;
+    if (stan === "gra" && !zespolGra) {
+      zespolGra = true;
+      terazDo = performance.now() + TERAZ_MS;
+    }
+    // Pauza, skok albo koniec: podkład w keyboardzie gra dalej, trzeba go uciszyć.
+    if (zespolGra && !okno && !dotyka && (stan === "pauza" || stan === "koniec")) uciszZespol(() => {});
+  }
+
   const zapytajOWyjscie = () => {
-    if (zamknijPytanie) return;
-    if (slucha || silnik.stan === "koniec") return wyjdz();
+    if (okno) return;
+    if (slucha || silnik.stan === "koniec") return uciszZespol(wyjdz);
     const gralo = wTrakcie();
     const samoCo = silnik.samoCo;
     silnik.pauza();
     silnik.ustawSamo(0);
-    zamknijPytanie = zapytaj(cel, {
+    okno = zapytaj(cel, {
       tekst: "Pauza. Gramy dalej?",
       czytaj: ustawienia.czytanie,
       dalej: () => {
-        zamknijPytanie = undefined;
+        okno = undefined;
         dzwiek.obudz();
-        if (gralo) silnik.graj();
+        if (gralo) uciszZespol(ruszaj);
         silnik.ustawSamo(samoCo);
       },
-      wyjdz,
+      wyjdz: () => {
+        okno = undefined;
+        uciszZespol(wyjdz);
+      },
     });
   };
   klik(".p-dom", zapytajOWyjscie);
@@ -297,6 +362,7 @@ export function pokazEkranGrania(cel: HTMLElement, { piosenka, dzwiek, tryb, ust
   const klatka = () => {
     if (signal.aborted) return;
     przewinSamo();
+    pilnujZespolu();
     planujDzwiek();
     rysuj();
     requestAnimationFrame(klatka);

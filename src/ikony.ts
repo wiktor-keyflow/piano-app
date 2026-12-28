@@ -22,6 +22,7 @@ export const IKONY = {
     <path d="M26.500 40q0-3.500 5.500-3.500t5.500 3.500-5.500 5-5.500-5z" fill="#17181b"/>
     <path d="M32 45v4M32 49q-4 4-7.500 1M32 49q4 4 7.500 1" fill="none" stroke="#17181b" stroke-width="1.800" stroke-linecap="round"/>
   </svg>`,
+  zespol: svg('<path d="M3 12v6c0 2 4 3.500 9 3.500s9-1.500 9-3.500v-6c0 2-4 3.500-9 3.500S3 14 3 12z"/><ellipse cx="12" cy="11.500" rx="9" ry="3.300" fill="none" stroke="currentColor" stroke-width="1.600"/><path d="M11 11 3 3M13 11l8-8" stroke="currentColor" stroke-width="1.800" stroke-linecap="round"/>'),
   dom: svg('<path d="M12 3 2 12h3v9h5v-6h4v6h5v-9h3z"/>'),
   wroc: svg('<path d="M21 9H11V3L2 12l9 9v-6h10z"/>'),
   tak: svg('<path d="m4 13 5 5L20 6" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>'),

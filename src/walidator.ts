@@ -121,6 +121,8 @@ function sprawdzPodklad(p: Piosenka, bledy: string[]) {
   const granica = smart ? 12 : 19;
   if (!smart && p.poziom < 4) bledy.push('akordy "multi" są dozwolone tylko na poziomach 4-5');
   if (p.lewa.length === 0) bledy.push("podkład wymaga nut lewej ręki");
+  // Podkład rusza (Sync Start) z pierwszym klawiszem lewej ręki i zawsze od początku taktu.
+  else if (Math.abs(p.lewa[0]!.start - p.przedtakt) > EPS) bledy.push("przy podkładzie lewa ręka musi zacząć na początku pierwszego pełnego taktu");
   if (smart && p.lewa.some((n) => n.klawisze.length > 1)) bledy.push('przy "smart" lewa ręka gra pojedyncze klawisze');
   if (p.lewa.some((n) => n.klawisze.some((k) => k > granica)))
     bledy.push(`przy "${pod.akordy}" lewa ręka gra na klawiszach 1-${granica}`);

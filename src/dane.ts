@@ -21,6 +21,8 @@ export interface Dane {
   zagrane: string[];
   oceny: Record<string, Ocena>;
   wlasne: Piosenka[];
+  /** Keyboard pamięta rodzaj akordów po wyłączeniu, więc aplikacja też musi. Fabrycznie: smart. */
+  akordy: "smart" | "multi";
 }
 
 const KLUCZ = "piano-dane";
@@ -30,6 +32,7 @@ export const DOMYSLNE: Dane = {
   zagrane: [],
   oceny: {},
   wlasne: [],
+  akordy: "smart",
 };
 
 export function wczytaj(magazyn: Pick<Storage, "getItem"> = localStorage): Dane {

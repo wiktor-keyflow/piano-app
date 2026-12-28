@@ -182,6 +182,11 @@ button.glowny:active { background: #3d5163; }
 .czeka .samo { display: flex; }
 .czeka .p-dalej { display: inline-flex; min-width: 240px; }
 
+.zgraj button { height: 72px; font-size: 18px; line-height: 1.15; }
+
+/* Krok z keyboardem pokazany w trakcie piosenki */
+.okno-kroku { position: fixed; inset: 0; z-index: 10; background: var(--tlo); }
+
 /* Pytanie przy wychodzeniu z piosenki */
 .pytanie { position: fixed; inset: 0; z-index: 10; display: grid; place-items: center; background: color-mix(in srgb, var(--tlo) 94%, transparent); }
 .pytanie > div { display: flex; flex-direction: column; align-items: center; gap: 32px; }
@@ -217,8 +222,10 @@ button.kafelek { position: relative; height: 200px; flex-direction: column; font
 /* Wybór trybu */
 .tryb { height: 100dvh; display: grid; grid-template-rows: auto minmax(0, 1fr); padding: var(--odstep) 0; }
 .tryb .gwiazdki { font-size: 28px; }
-.tryb .grupa { gap: 40px; }
-button.duzy { flex-direction: column; width: 300px; height: 240px; font-size: 32px; gap: 20px; }
+.tryb .grupa { gap: clamp(20px, 3vw, 40px); }
+.duzy span { line-height: 1.1; }
+.duzy i { font-style: normal; font-size: 92px; line-height: 110px; height: 110px; }
+button.duzy { flex-direction: column; width: min(300px, 28vw); padding: 10px; height: 240px; font-size: 32px; gap: 20px; }
 .duzy svg { width: 110px; height: 110px; }
 
 /* Ustawianie keyboardu */

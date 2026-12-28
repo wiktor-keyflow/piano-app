@@ -200,6 +200,20 @@ export class Silnik {
     }
   }
 
+  /** Drobne przesunięcie względem podkładu. Dodatnie: aplikacja się spóźniała, więc skacze do przodu. */
+  przesun(sekundy: number) {
+    if (this.stan !== "gra") return;
+    this.kotwicaCzas = Math.min(this.zegar(), this.kotwicaCzas - sekundy);
+    this.wersja++;
+  }
+
+  /** Podkład rusza od początku taktu, razem z lewą ręką: cofamy się do najbliższego takiego miejsca. */
+  doStartuZespolu() {
+    const p = this.stan === "koniec" ? 0 : this.pozycja;
+    const zLewa = (b: number) => this.zdarzenia.some((z) => Math.abs(z.start - b) < EPS && z.nuty.some((n) => n.reka === "lewa"));
+    this.skocz(this.granice.findLast((b) => b <= p + EPS && (b === 0 || zLewa(b))) ?? 0);
+  }
+
   odPoczatku() {
     this.skocz(0);
   }

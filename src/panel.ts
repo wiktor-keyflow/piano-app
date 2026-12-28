@@ -108,7 +108,9 @@ function dlon(m: Miejsce, trzymany: boolean): string {
   const y = m.y + (m.okragly ?? 5) + 1;
   const skala = trzymany ? 1.5 : 1;
   const kolor = trzymany ? "#ea7f12" : "#2b7de0";
-  return `<g transform="translate(${m.x} ${y}) scale(${skala})" class="dlon">
+  // Podpis pod przyciskiem musi zostać widoczny: wtedy palec wskazuje z prawej strony.
+  const miejsce = m.podpisPod ? `translate(${m.x + (m.okragly ?? 5) + 1} ${m.y}) rotate(-90)` : `translate(${m.x} ${y})`;
+  return `<g transform="${miejsce} scale(${skala})" class="dlon">
     <path d="M-4 22V4a4 4 0 0 1 8 0v12l12 3q5 2 4 7l-3 12H-6l-9-13q-2-4 2-5 3-1 5 2z" fill="#fff" stroke="${kolor}" stroke-width="2.500" stroke-linejoin="round"/>
     ${trzymany ? `<text x="5" y="33" class="p-kolej" style="font-size:15px;fill:${kolor}">1</text>` : ""}
   </g>`;

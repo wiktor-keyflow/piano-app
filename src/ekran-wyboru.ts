@@ -4,6 +4,7 @@ import { esc, instrukcja, klik, podlaczCzytanie, przycisk } from "./html.ts";
 import { IKONY } from "./ikony.ts";
 import { obrazek } from "./obrazki.ts";
 import { POZIOMY, type Piosenka } from "./piosenka.ts";
+import { TEMPA } from "./tempa.ts";
 
 export const gwiazdki = (poziom: number) =>
   `<span class="gwiazdki" aria-label="Poziom ${poziom} z 5">${"★".repeat(poziom)}<i>${"★".repeat(5 - poziom)}</i></span>`;
@@ -91,12 +92,13 @@ interface WyborTrybu {
   piosenka: Piosenka;
   ustawienia: Ustawienia;
   ucze: () => void;
+  zespol: () => void;
   posluchaj: () => void;
   wroc: () => void;
 }
 
 export function pokazWyborTrybu(cel: HTMLElement, w: WyborTrybu) {
-  const tekst = "Uczysz się czy słuchasz?";
+  const tekst = "Co robimy?";
   cel.innerHTML = `
     <main class="tryb">
       <header>${przycisk("p-wroc", "Wróć", IKONY.wroc)}<h1>${esc(w.piosenka.tytul)}</h1>${gwiazdki(w.piosenka.poziom)}</header>
@@ -104,6 +106,7 @@ export function pokazWyborTrybu(cel: HTMLElement, w: WyborTrybu) {
         ${instrukcja(tekst)}
         <div class="grupa">
           <button type="button" class="duzy p-ucze">${IKONY.klawiatura}<span>Uczę się</span></button>
+          ${w.piosenka.keyboard.podklad ? `<button type="button" class="duzy p-zespol">${IKONY.zespol}<span>Gram z zespołem</span></button>` : ""}
           <button type="button" class="duzy p-posluchaj">${IKONY.dzwiekWl}<span>Posłuchaj</span></button>
         </div>
       </div>
@@ -111,5 +114,31 @@ export function pokazWyborTrybu(cel: HTMLElement, w: WyborTrybu) {
   podlaczCzytanie(cel, `${w.piosenka.tytul}. ${tekst}`, w.ustawienia.czytanie);
   klik(cel, ".p-wroc", w.wroc);
   klik(cel, ".p-ucze", w.ucze);
+  klik(cel, ".p-zespol", w.zespol);
   klik(cel, ".p-posluchaj", w.posluchaj);
+}
+
+interface WyborTempa {
+  piosenka: Piosenka;
+  ustawienia: Ustawienia;
+  wybrano: (mnoznik: number) => void;
+  wroc: () => void;
+}
+
+/** Z zespołem tempo trzeba wybrać przed ustawianiem, bo wpisuje się je też w keyboardzie. */
+export function pokazWyborTempa(cel: HTMLElement, w: WyborTempa) {
+  const tekst = "Jak szybko gramy?";
+  cel.innerHTML = `
+    <main class="tryb">
+      <header>${przycisk("p-wroc", "Wróć", IKONY.wroc)}<h1>${esc(w.piosenka.tytul)}</h1></header>
+      <div class="srodek">
+        ${instrukcja(tekst)}
+        <div class="grupa">
+          ${TEMPA.map((t) => przycisk("duzy p-wybierz-tempo", t.opis, `<i>${t.obrazek}</i><span>${t.nazwa}</span>`)).join("")}
+        </div>
+      </div>
+    </main>`;
+  podlaczCzytanie(cel, tekst, w.ustawienia.czytanie);
+  klik(cel, ".p-wroc", w.wroc);
+  cel.querySelectorAll(".p-wybierz-tempo").forEach((b, i) => b.addEventListener("click", () => w.wybrano(TEMPA[i]!.mnoznik)));
 }

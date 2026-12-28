@@ -238,3 +238,39 @@ it("obie ręce: nuty zaczynające się razem są jednym krokiem", () => {
   s.nutaWPrzod();
   expect(klawisze()).toEqual([1, 17]);
 });
+
+describe("z zespołem", () => {
+  let z: Silnik;
+  beforeEach(() => {
+    czas = 0;
+    z = new Silnik(kotek as Piosenka, ["prawa", "lewa"], () => czas);
+  });
+
+  it("wspólny start jest zawsze na początku taktu", () => {
+    z.przejdzDo(0.5 + 0.03); // środek czwartego taktu
+    z.doStartuZespolu();
+    expect(z.pozycja).toBe(9);
+    z.doStartuZespolu();
+    expect(z.pozycja).toBe(9);
+  });
+
+  it("po końcu zaczyna od początku", () => {
+    z.graj();
+    czas = 1000;
+    expect(z.stan).toBe("koniec");
+    z.doStartuZespolu();
+    expect(z.pozycja).toBe(0);
+  });
+
+  it("drobne przesunięcie w obie strony, ale nigdy przed początek", () => {
+    z.graj();
+    czas = 2 + 2; // 3 liczby odliczania przy 90 to 2 s, potem 2 s grania
+    expect(z.pozycja).toBeCloseTo(3);
+    z.przesun(0.1);
+    expect(z.pozycja).toBeCloseTo(3.15);
+    z.przesun(-0.2);
+    expect(z.pozycja).toBeCloseTo(2.85);
+    z.przesun(-10);
+    expect(z.pozycja).toBe(0);
+  });
+});

@@ -4,8 +4,8 @@ import { Dzwiek } from "./dzwiek.ts";
 import { pilnujEkranu } from "./ekran.ts";
 import { pokazEkranGrania } from "./ekran-grania.ts";
 import { pokazUstawianie } from "./ekran-ustawiania.ts";
-import { pokazWyborPiosenki, pokazWyborTrybu } from "./ekran-wyboru.ts";
-import { krokiUstawiania } from "./kroki.ts";
+import { pokazWyborPiosenki, pokazWyborTempa, pokazWyborTrybu } from "./ekran-wyboru.ts";
+import { krokiUstawiania, type Tryb } from "./kroki.ts";
 import { zamilknij } from "./mowa.ts";
 import { receDoNauki, type Piosenka } from "./piosenka.ts";
 import { pokazStrefeRodzica } from "./strefa-rodzica.ts";
@@ -48,28 +48,47 @@ function ekranTrybu(piosenka: Piosenka) {
   pokazWyborTrybu(cel, {
     piosenka,
     ustawienia: dane.ustawienia,
-    ucze: () => ekranUstawiania(piosenka),
+    ucze: () => ekranUstawiania(piosenka, "ucze", dane.ustawienia.tempo),
+    zespol: () => ekranTempa(piosenka),
     posluchaj: () => ekranGrania(piosenka, "posluchaj", ekranGlowny),
     wroc: ekranGlowny,
   });
 }
 
-function ekranUstawiania(piosenka: Piosenka) {
-  przejdz({ wstecz: () => ekran.wstecz(), pilnuj: true });
-  const ekran = pokazUstawianie(cel, {
-    kroki: krokiUstawiania(piosenka, "ucze", dane.ustawienia.tempo, receDoNauki(piosenka)),
+function ekranTempa(piosenka: Piosenka) {
+  const wroc = () => ekranTrybu(piosenka);
+  przejdz({ wstecz: wroc });
+  pokazWyborTempa(cel, {
+    piosenka,
     ustawienia: dane.ustawienia,
-    gotowe: () => ekranGrania(piosenka, "ucze", ekranGlowny),
-    wyjdz: () => ekranTrybu(piosenka),
+    wybrano: (mnoznik) => ekranUstawiania(piosenka, "zespol", mnoznik),
+    wroc,
   });
 }
 
-function ekranGrania(piosenka: Piosenka, tryb: "ucze" | "posluchaj", wyjdz: () => void) {
+function ekranUstawiania(piosenka: Piosenka, tryb: Tryb, mnoznik: number) {
+  przejdz({ wstecz: () => ekran.wstecz(), pilnuj: true });
+  const ekran = pokazUstawianie(cel, {
+    kroki: krokiUstawiania(piosenka, tryb, mnoznik, tryb === "zespol" ? ["prawa", "lewa"] : receDoNauki(piosenka), dane),
+    ustawienia: dane.ustawienia,
+    gotowe: (pominiete) =>
+      ekranGrania(piosenka, tryb, ekranGlowny, tryb === "zespol" ? { mnoznik, syncGotowy: !pominiete } : undefined),
+    potwierdzono: (napis) => {
+      if (napis !== "Smr" && napis !== "mLt") return;
+      dane.akordy = napis === "Smr" ? "smart" : "multi";
+      zapisz(dane);
+    },
+    wyjdz: () => (tryb === "zespol" ? ekranTempa(piosenka) : ekranTrybu(piosenka)),
+  });
+}
+
+function ekranGrania(piosenka: Piosenka, tryb: Tryb | "posluchaj", wyjdz: () => void, zespol?: { mnoznik: number; syncGotowy: boolean }) {
   przejdz({ wstecz: () => ekran.wstecz(), pilnuj: true });
   const ekran = pokazEkranGrania(cel, {
     piosenka,
     dzwiek,
     tryb,
+    zespol,
     ustawienia: dane.ustawienia,
     wyjdz,
     zagrano: () => {

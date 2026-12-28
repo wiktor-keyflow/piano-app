@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import cicha from "../songs/cicha-noc.json";
 import kotek from "../songs/wlazl-kotek.json";
-import { krokiUstawiania, nastepnyKrok, poprzedniKrok, ulozenieDloni, type Krok } from "../src/kroki.ts";
+import { krokiSyncStart, krokiUstawiania, krokStop, nastepnyKrok, poprzedniKrok, ulozenieDloni, type Krok } from "../src/kroki.ts";
 import type { Piosenka, Podklad } from "../src/piosenka.ts";
 
 const piosenka = (keyboard: Partial<Piosenka["keyboard"]> = {}) => {
@@ -81,6 +81,20 @@ describe("kroki w trybie Gram z zespołem", () => {
     expect(z(multi, "smart")).toContain("F+18 [mLt]");
     expect(z(multi, "multi")).not.toContain("F+18");
   });
+});
+
+it("Wlazł kotek z zespołem: cała droga", () => {
+  const k = krokiUstawiania(kotek as Piosenka, "zespol", 0.5, ["prawa", "lewa"]).map(skrot).join(" ");
+  expect(k).toBe(`${START} songStyle wpisz172 [1.72] tempo wpisz045 [045] F+13x2 F+17 [1.72 miga] ręce`);
+});
+
+it("zatrzymanie zespołu i ponowny Sync Start", () => {
+  expect(skrot(krokStop(false))).toBe("startStop");
+  const { wlacz, czyMiga } = krokiSyncStart(172);
+  expect([wlacz, czyMiga].map(skrot)).toEqual(["F+17", "[1.72 miga]"]);
+  const k = krokiUstawiania(kotek as Piosenka, "zespol", 1, ["prawa", "lewa"]);
+  const miga = k.find((x) => x.typ === "sprawdz" && x.miga)!;
+  expect(skrot(k[miga.typ === "sprawdz" ? miga.wrocDo : -1]!)).toBe("F+17");
 });
 
 it("krok z zerowaniem tonacji pojawia się tylko po odpowiedzi Nie", () => {

@@ -3,8 +3,8 @@
 PWA na tablet dla sześcioletniego dziecka. Pełna specyfikacja: `PROMPT.md` (przed każdym etapem przeczytaj jego opis i opisy ekranów, których dotyczy). Fakty o keyboardzie: `docs/pss-f30.md`.
 
 ## Stan prac
-- Etapy 1-3 zrobione, 1 i 2 zatwierdzone. Etap 3 (ustawianie keyboardu, 5 kolęd, wybór piosenki, strefa rodzica, "Posłuchaj") sprawdzony na tablecie, kolędy z uproszczeniami zatwierdzone przez rodzica; czeka na "dalej". Następny: etap 4.
-- Do etapu 4: generator (`src/kroki.ts`) umie już kroki dla "Gram z zespołem", ale tryb jest ukryty. Trzeba zapamiętywać rodzaj akordów na tablecie (`PamiecKeyboardu`).
+- Etapy 1-3 zatwierdzone. Etap 4 ("Gram z zespołem") zrobiony, czeka na sprawdzenie z keyboardem i "dalej". Następny: etap 5.
+- Podkład ma na razie tylko "Wlazł kotek"; kolędy z podkładem to paczka B (etap 5). Czeka na rodzica: czy Sync Start sam się wyłącza po START/STOP, co widać na wyświetlaczu po FUNCTION+17, gdy wcześniej wpisano tempo, i jak keyboard liczy tempo w stylach 6/8 (potrzebne do Cichej nocy).
 - Testy keyboardu 1-7 wpisane w `docs/pss-f30.md`. Wszystkie potwierdzone.
 - Kod: `src/main.ts` (przejścia między ekranami), `src/silnik.ts` (czas i skoki), `src/kroki.ts` (kroki ustawiania), `src/panel.ts` (rysunek keyboardu), `src/dane.ts` (pamięć tabletu), `src/walidator.ts`. `npm run check` uruchamia typy, testy, walidację i build.
 - `INSTRUKCJA.md` zostaje tylko na komputerze (jest w `.gitignore`). Commity podpisuj adresem noreply GitHuba ustawionym w tym repozytorium.

@@ -2,6 +2,7 @@
 // Fakty o przyciskach i funkcjach: docs/pss-f30.md.
 import { bialychPrzed, bialyKlawisz } from "./klawisze.ts";
 import type { Piosenka, Reka } from "./piosenka.ts";
+import { tempoKeyboardu } from "./tempa.ts";
 
 export type Tryb = "ucze" | "zespol";
 
@@ -74,8 +75,7 @@ export function krokiUstawiania(
   if (k.brzmienie !== WZGLEDNE.brzmienie) numer("voice", k.brzmienie, (c) => `${c.slice(0, 2)}.${c[2]}`);
   // Bez podkładu i metronomu tempo keyboardu niczego nie zmienia.
   if (podklad || k.metronom) {
-    const tempo = Math.min(280, Math.max(11, Math.round(p.tempo * mnoznik)));
-    numer("tempo", tempo, (c) => c);
+    numer("tempo", tempoKeyboardu(p, mnoznik), (c) => c);
   }
 
   if (k.oktawa !== WZGLEDNE.oktawa)
@@ -95,15 +95,8 @@ export function krokiUstawiania(
     const roznica = podklad.glosnosc - WZGLEDNE.glosnosc;
     if (roznica !== 0) funkcja(roznica > 0 ? 15 : 13, Math.abs(roznica));
     // Sync Start na samym końcu: od tej chwili pierwszy klawisz uruchamia podkład.
-    funkcja(17, 1);
-    const styl = String(podklad.styl);
-    kroki.push({
-      typ: "sprawdz",
-      napis: "Czy te cyferki migają?",
-      wyswietlacz: `${styl[0]}.${styl.slice(1)}`,
-      miga: true,
-      wrocDo: kroki.length - 1,
-    });
+    const { wlacz, czyMiga } = krokiSyncStart(podklad.styl);
+    kroki.push(wlacz, { ...czyMiga, wrocDo: kroki.length });
   } else if (k.metronom) {
     funkcja(9, 1);
   }
@@ -112,6 +105,21 @@ export function krokiUstawiania(
   kroki.push({ typ: "rece", napis: dlonie.length > 1 ? "Połóż tak obie ręce" : "Połóż tak prawą rękę", dlonie });
   return kroki;
 }
+
+/** Ponowne przygotowanie Sync Start. Funkcja jest przełącznikiem, więc najpierw pytamy, czy już miga. */
+export function krokiSyncStart(numerStylu: number) {
+  const styl = String(numerStylu);
+  return {
+    wlacz: { typ: "trzymaj", napis: TRZYMAJ, klawisz: 17, razy: 1 },
+    czyMiga: { typ: "sprawdz", napis: "Czy te cyferki migają?", wyswietlacz: `${styl[0]}.${styl.slice(1)}`, miga: true, wrocDo: 0 },
+  } satisfies Record<string, Krok>;
+}
+
+export const krokStop = (brawo: boolean): Krok => ({
+  typ: "nacisnij",
+  napis: brawo ? "Brawo! Teraz ucisz zespół" : "Naciśnij to, żeby zespół ucichł",
+  przycisk: "startStop",
+});
 
 /** Klawisze pod palcami 1-5 na początku piosenki: pięć sąsiednich białych klawiszy wokół pierwszej nuty. */
 export function ulozenieDloni(p: Piosenka, reka: Reka): number[] {
